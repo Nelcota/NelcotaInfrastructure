@@ -61,7 +61,9 @@ With Tailwind, the classes use the tokens without naming them, so the test of un
 
 ## On GitHub
 
-The files do not protect the main branch by themselves. In the repository, open **Settings > Rules > Rulesets**, create a rule for `main`, require a pull request and require the `verify` check.
+The check only warns. By itself, it does not stop anyone from merging a pull request that failed or pushing straight to `main`.
+
+To block that, open **Settings > Rules > Rulesets** in the repository, create a rule for `main`, require a pull request and require the `verify` check. GitHub offers this in public repositories, and in private ones only on a paid plan. Without it, wait for the check to pass before merging.
 
 ## Limits
 
