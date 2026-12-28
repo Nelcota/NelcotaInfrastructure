@@ -45,6 +45,7 @@ Some of these files load on their own only after a matching file is opened. Read
 | Write code that waits, calls something external or runs in parallel  | `async.md`                       |
 | Work with lists, queries, images, loading or anything that can grow  | `performance.md`                 |
 | Create a file, folder or module                                      | `architecture.md`                |
+| Choose how to structure a solution, or create a class or layer       | `patterns.md`                    |
 | Work on a screen, component, style or API call in the browser        | `frontend.md`                    |
 | Design a screen or change how it looks                               | `design.md`                      |
 | Work on a route, database, login, queue, webhook or AI on the server | `backend.md`                     |

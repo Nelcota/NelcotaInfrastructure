@@ -41,6 +41,9 @@ correctness = "error"
 "max-lines" = ["error", { max = 400, skipBlankLines = true, skipComments = true }]
 "max-lines-per-function" = ["error", { max = 60, skipBlankLines = true, skipComments = true }]
 
+# patterns.md
+"@typescript-eslint/no-extraneous-class" = ["error", { allowWithDecorator = true }] # frameworks fill classes with decorators
+
 # validation.md
 "radix" = "error"
 "unicorn/prefer-number-properties" = "error"
