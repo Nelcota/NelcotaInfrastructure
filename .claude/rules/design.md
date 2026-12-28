@@ -23,6 +23,18 @@ Avoiding the commonplaces below is only half of the work. A screen that is corre
 
 The user approved the look of `examples/ferry-booking/isometric.html`. It is the default for new screens. Open it before drawing. Import `design/base.css`, which brings the page frame, titles, buttons and the values of `design/tokens.css`, instead of inventing new ones. The corners of the ferry are tighter than the house style: take the corners from the tokens. `examples/agent-test/conversation/conversation.html` shows the same style with another subject, accent and layout. If the project does not have these examples, `design/` and this file are enough.
 
+- **One stylesheet per page.** The CSS of the screen starts with `@import` of `design/base.css`, and the HTML has a single `<link>` to it. With two links, the development server of Bun 1.5 can apply them in the wrong order and hide the colors of the screen.
+- **Load the font.** `design/tokens.css` only names Geist. Without loading it, each computer shows a different font:
+
+  ```html
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap"
+  />
+  ```
+
 These points were written for a screen with a single task. In a complete system, the section **Complete system** wins where they differ.
 
 **Keep in every screen**
@@ -43,6 +55,7 @@ These points were written for a screen with a single task. In a complete system,
 ## Organization
 
 - Before drawing, write the questions the person asks, in order: how is it going, what is wrong, what do I do now, where is the proof. The screen answers them in that order, from top to bottom.
+- On a phone, the task comes before the drawing. A drawing that only illustrates goes after it, gets smaller or leaves.
 - The result and the recommended action fit in the first screen. Nobody should scroll to learn that something failed.
 - The biggest element is the most important information, not the most curious one, such as a clock or a counter.
 - Put an explanation beside what it is about: the correction next to the wrong sentence, the error next to the field. Do not make the eyes jump between areas.

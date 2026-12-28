@@ -44,7 +44,7 @@ src/
     orders/         screen, components, rules, API calls, styles and tests of orders
     customers/
   components/       used by two or more features: button, dialog, table
-  design/           tokens and base styles
+design/             tokens and base styles, at the root
 ```
 
 **Back end**
@@ -70,6 +70,7 @@ packages/
   contracts/        request and response schemas that both sides use to validate
 ```
 
+- List the files before creating them. If a feature will have more than 10, divide it from the start: moving files later breaks the imports.
 - Create `packages/` only when two apps really share something.
 - One file needs no folder. Create the folder at the second file about the same subject. Small screens with a single file each can share `pages/`.
 - With more than 10 loose files, divide the folder by subject. Tests do not count. This does not apply to a folder that a tool requires, such as `migrations/`.
