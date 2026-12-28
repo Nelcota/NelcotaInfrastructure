@@ -1,0 +1,70 @@
+/* The house style. Import this file and use the names, not the values.
+   A new product changes the accent, taken from its own subject. A complete system also imports
+   system-colors.css. A value that only one screen uses stays in the file of that screen. */
+
+:root {
+  /* Surfaces and lines */
+  --bg: #0b0b0d;
+  --raised: #141417;
+  --raised-strong: #2a2a30; /* only for --text and --soft: the other grays are too weak on it */
+  --line: #242429;
+  --field-line: #6c6c77;
+
+  /* Text, from the most to the least important */
+  --text: #f4f4f6;
+  --soft: #a3a3ad;
+  --faint: #8b8b96;
+  --unavailable: #7d7d88;
+  --soft-on-light: #4a4a53;
+
+  /* Accent: marks only what the person chose or what is under review */
+  --accent: #9fdbe6;
+  --error: #ff9aa6;
+
+  /* Type */
+  --font: Geist, "Segoe UI Variable", system-ui, sans-serif;
+  --title-size: clamp(2.5rem, 1.2rem + 4.8vw, 4.75rem);
+  --title-spacing: -0.045em;
+  --number-size: 2.5rem;
+  --number-spacing: -0.04em;
+  --heading-size: 1.375rem;
+  --large-size: 1.125rem;
+  --small-size: 0.9375rem;
+  --tiny-size: 0.875rem;
+
+  /* Space and corners */
+  --page-width: 1200px;
+  --pad: 32px;
+  --item-inset: 16px;
+  --radius-tag: 8px;
+  --radius-row: 14px;
+  --radius-field: 16px;
+  --radius-item: 18px;
+  --radius-control: 18px;
+  --radius-button: 20px;
+  --radius-panel: 28px;
+
+  /* Buttons: light top edge, thin outline and soft layered shadow */
+  --button-main-fill: linear-gradient(#fff, #dcdce2);
+  --button-main-shadow:
+    inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 2px 3px rgb(0 0 0 / 0.5), 0 12px 24px -10px rgb(0 0 0 / 0.9);
+  --button-quiet-fill: linear-gradient(#2a2a30, #202025);
+  --button-quiet-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px #3a3a42, 0 1px 2px rgb(0 0 0 / 0.5),
+    0 4px 10px -4px rgb(0 0 0 / 0.6);
+
+  /* Isometric drawings: the light comes from above and from the right */
+  --draw-line: #8f8f9a;
+  --draw-top: #3a3a42;
+  --draw-right: #2a2a30;
+  --draw-left: #1e1e23;
+
+  color-scheme: dark;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --pad: 20px;
+  }
+}

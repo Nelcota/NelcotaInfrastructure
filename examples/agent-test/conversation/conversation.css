@@ -1,0 +1,26 @@
+@import "../agent/test-result.css";
+
+/* One reading order, from top to bottom: overall state, case, result with its action, evidence. */
+
+.overview {
+  display: grid;
+  gap: 24px;
+  padding-block: 32px 16px;
+}
+
+.case-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding-inline: calc(var(--pad) - var(--item-inset));
+}
+
+@media (max-width: 900px) {
+  .case-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .case {
+    align-content: start;
+  }
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Teste do agente de atendimento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap"
+    />
+    <link rel="stylesheet" href="agent-test.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <header class="top row">
+        <span class="brand">Loja Varal</span>
+        <span class="subject">Agente de atendimento</span>
+      </header>
+
+      <main>
+        <div class="intro row">
+          <h1 id="verdict">Ainda não pode atender <span>1 com problema, 1 sem teste</span></h1>
+          <p>
+            Cada caso é uma conversa simulada com o agente. Arraste a gravação para ver o que ele
+            disse e onde errou.
+          </p>
+        </div>
+
+        <div class="bench row">
+          <fieldset class="cases">
+            <legend>Casos</legend>
+            <div id="cases" class="case-list"></div>
+          </fieldset>
+
+          <section class="recorder" aria-label="Gravação da conversa">
+            <div class="recorder-top">
+              <p class="clock">
+                <span id="clock-now" class="clock-now">0,0 s</span>
+                <span id="clock-end" class="clock-end"></span>
+              </p>
+              <button id="run" class="main-button run-button" type="button">
+                <span id="run-text">Rodar teste</span>
+                <svg id="run-icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <path class="play" d="M6 4.5v11l9-5.5z" />
+                  <path class="stop" d="M5.5 5.5h9v9h-9z" />
+                </svg>
+              </button>
+            </div>
+
+            <div id="moments" class="moments"></div>
+
+            <div class="tape">
+              <div class="lane-names" aria-hidden="true">
+                <span>Cliente</span>
+                <span>Agente</span>
+                <span>Consultas</span>
+              </div>
+              <div id="track" class="track">
+                <div id="recording" class="recording" aria-hidden="true"></div>
+                <div class="playhead" aria-hidden="true"></div>
+                <input
+                  id="playhead"
+                  type="range"
+                  min="0"
+                  max="0"
+                  step="100"
+                  value="0"
+                  aria-label="Momento da gravação"
+                />
+                <p id="no-recording" class="no-recording"></p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="review row">
+          <section class="checks" aria-labelledby="checks-title">
+            <h2 id="checks-title">O que foi conferido</h2>
+            <ul id="checks" class="check-list"></ul>
+          </section>
+
+          <section class="fix" aria-labelledby="fix-title">
+            <h2 id="fix-title">Como corrigir</h2>
+            <p id="fix-text" class="fix-text"></p>
+            <button id="add-rule" class="quiet-button" type="button" hidden>Adicionar regra</button>
+          </section>
+        </div>
+
+        <p id="status" class="visually-hidden" role="status"></p>
+      </main>
+
+      <footer class="row">
+        Tela de exemplo. A loja e as conversas são inventadas, e nenhuma IA é chamada aqui.
+      </footer>
+    </div>
+
+    <script type="module" src="./agent-test.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,230 @@
+@import "./cases.css";
+
+/* The result of a test and the conversation that proves it. */
+
+:root {
+  --notes-gap: 40px;
+  --title-size: clamp(2.125rem, 1.5rem + 2vw, 3rem);
+}
+
+/* The layout follows the space of the content, not of the window: a side menu may take part of it. */
+
+main {
+  container-type: inline-size;
+}
+
+/* Result */
+
+.result {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 24px 48px;
+  min-height: 140px;
+  margin: 20px calc(var(--pad) - var(--item-inset)) 0;
+  padding: 20px 28px;
+  border-radius: var(--radius-panel);
+  background: var(--raised);
+}
+
+.result h2 {
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: -0.035em;
+}
+
+.result p {
+  max-width: 40em;
+  margin-top: 8px;
+  color: var(--soft);
+}
+
+.result .main-button {
+  width: 268px;
+}
+
+.arrow {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+/* Conversation: what was said on the left, the corrections beside it */
+
+.conversation {
+  padding: 20px var(--pad) 48px;
+}
+
+.conversation-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.messages {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  gap: var(--notes-gap);
+}
+
+.bubble {
+  max-width: 30em;
+  padding: 14px 20px 16px;
+  border-radius: 22px;
+}
+
+.bubble.customer {
+  justify-self: start;
+  border-bottom-left-radius: 6px;
+  background: var(--raised);
+}
+
+.bubble.agent {
+  justify-self: end;
+  border-bottom-right-radius: 6px;
+  background: var(--raised-strong);
+}
+
+.bubble p {
+  font-size: var(--large-size);
+}
+
+.speaker {
+  color: var(--soft);
+  font-size: var(--small-size);
+}
+
+.lookup-line {
+  max-width: 30em;
+  justify-self: end;
+  padding: 8px 20px;
+  text-align: right;
+}
+
+mark {
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: var(--accent);
+  box-decoration-break: clone;
+  color: var(--bg);
+}
+
+.notes {
+  display: grid;
+  gap: 12px;
+}
+
+.note {
+  position: relative;
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  color: var(--soft);
+}
+
+/* Centers the icon on the first line of the note, whatever the size of the text. */
+
+.note .outcome {
+  margin-top: calc((1lh - 22px) / 2);
+}
+
+.note.failed .note-title {
+  color: var(--error);
+  font-weight: 500;
+}
+
+/* The line ties the correction to the message it is about. */
+
+.bubble.agent + .notes .note.failed::before {
+  position: absolute;
+  top: 12px;
+  right: calc(100% + 6px);
+  width: calc(var(--notes-gap) - 12px);
+  border-top: 2px dotted var(--error);
+  content: "";
+}
+
+.no-conversation {
+  max-width: 34em;
+  min-height: 240px;
+  margin-top: 16px;
+  color: var(--soft);
+}
+
+/* While the test runs, the corrections wait for the end. */
+
+.running .notes,
+.later {
+  visibility: hidden;
+}
+
+.running mark {
+  background: none;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .main-button:hover .arrow {
+    transform: translateX(3px);
+  }
+}
+
+.arrow {
+  transition: transform 150ms ease-out;
+}
+
+@media (max-width: 900px) {
+  .result {
+    grid-template-columns: 1fr;
+    padding: 24px var(--item-inset);
+  }
+
+  .result .main-button {
+    width: 100%;
+  }
+}
+
+@container (max-width: 700px) {
+  .result h2 {
+    font-size: 1.625rem;
+  }
+
+  .messages {
+    gap: 16px;
+  }
+
+  .message {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .bubble {
+    max-width: calc(100% - 24px);
+  }
+
+  .notes:empty {
+    display: none;
+  }
+
+  .notes {
+    padding-left: 24px;
+  }
+
+  .bubble.agent + .notes .note.failed::before {
+    display: none;
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "nelcota-infrastructure",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --port=4173 ./examples/ferry-booking/isometric.html ./examples/agent-test/recording/agent-test.html ./examples/agent-test/conversation/conversation.html ./examples/agent-test/app/app.html",
+    "fix": "bun fmt && bun lint --fix",
+    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun test"
+  },
+  "dependencies": {
+    "lucide": "1.96.0"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "6.1.1",
+    "@types/bun": "1.5.0"
+  },
+  "packageManager": "bun@1.5.0"
+}

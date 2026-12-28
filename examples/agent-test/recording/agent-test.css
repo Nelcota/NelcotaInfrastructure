@@ -1,0 +1,569 @@
+@import "../agent/cases.css";
+
+:root {
+  --names-width: 104px;
+}
+
+/* Cases */
+
+.bench {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+}
+
+.cases {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.cases legend {
+  float: left;
+  width: 100%;
+  padding: 28px var(--pad) 20px;
+}
+
+.case-list {
+  display: grid;
+  clear: both;
+  align-content: start;
+  gap: 8px;
+  padding: 0 calc(var(--pad) - var(--item-inset)) 28px;
+}
+
+/* Recorder */
+
+.recorder {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+  margin: 28px var(--pad) 28px 0;
+  padding: 28px;
+  border-radius: var(--radius-panel);
+  background: var(--raised);
+}
+
+.recorder-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 20px;
+}
+
+.clock {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-now {
+  font-size: 4rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: var(--title-spacing);
+}
+
+.clock-end {
+  color: var(--soft);
+}
+
+.run-button {
+  width: 200px;
+  flex: none;
+}
+
+.run-button svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.run-button .stop,
+.run-button.running .play {
+  display: none;
+}
+
+.run-button.running .stop {
+  display: inline;
+}
+
+.tape {
+  --ruler: 32px;
+  --lane: 76px;
+  --lane-gap: 8px;
+  --lanes: calc(3 * var(--lane) + 2 * var(--lane-gap));
+  --groove-end: 14px;
+  display: grid;
+  align-self: end;
+  grid-template-columns: var(--names-width) 1fr;
+  padding-right: var(--groove-end);
+}
+
+.lane-names {
+  display: grid;
+  grid-auto-rows: var(--lane);
+  align-content: start;
+  gap: var(--lane-gap);
+  align-items: center;
+  padding-top: var(--ruler);
+  color: var(--soft);
+}
+
+.track {
+  --progress: 0;
+  position: relative;
+  min-width: 0;
+}
+
+.recording {
+  display: grid;
+  grid-auto-rows: var(--lane);
+  gap: var(--lane-gap);
+  min-height: calc(var(--ruler) + var(--lanes));
+  padding-top: var(--ruler);
+}
+
+.ruler {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  background: radial-gradient(circle at 2px 50%, var(--field-line) 1.5px, transparent 2px) 0 100% /
+    var(--second) 4px repeat-x;
+}
+
+.ruler-label {
+  position: absolute;
+  top: 0;
+  color: var(--soft);
+  font-size: var(--tiny-size);
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* The groove goes past the track on both sides, so its round ends never cut a word. */
+
+.lane {
+  position: relative;
+  min-width: 0;
+}
+
+.lane::before {
+  position: absolute;
+  inset: 0 calc(var(--groove-end) * -1);
+  border-radius: var(--radius-item);
+  background: var(--bg);
+  content: "";
+}
+
+.speech {
+  position: absolute;
+  top: 16px;
+  height: calc(100% - 32px);
+  overflow: visible;
+}
+
+.speech path {
+  fill: none;
+  stroke: var(--draw-line);
+  stroke-linecap: round;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.agent-lane .speech path {
+  stroke: var(--text);
+}
+
+.speech.current path {
+  stroke: var(--accent);
+}
+
+.speech path.broken {
+  stroke: var(--error);
+}
+
+.wait {
+  position: absolute;
+  top: 50%;
+  border-top: 2px dotted var(--field-line);
+  color: var(--soft);
+  font-size: var(--tiny-size);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.wait span {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.wait.too-long {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+/* A problem stays visible even after the playhead, except while the test is running. */
+
+.track:not(.running) .too-long {
+  z-index: 1;
+}
+
+.lookup {
+  position: absolute;
+  top: 16px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--button-quiet-fill);
+  box-shadow: var(--button-quiet-shadow);
+  font-size: var(--tiny-size);
+}
+
+.lookup span {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  line-height: 20px;
+}
+
+.lookup.unanswered {
+  border: 1px solid var(--field-line);
+  background: none;
+  box-shadow: none;
+  color: var(--soft);
+}
+
+.lookup.current {
+  outline: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+/* The cover dims what comes after the playhead. During a run it hides it. */
+
+.cover-clip {
+  position: absolute;
+  inset: 0 -3px 0 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.cover {
+  height: 100%;
+  background: var(--bg);
+  opacity: 0.62;
+  transform: translateX(calc(var(--progress) * 100%));
+}
+
+.running .cover {
+  opacity: 1;
+}
+
+.playhead {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--progress) * 100%));
+}
+
+.playhead::before,
+.playhead::after {
+  position: absolute;
+  left: 0;
+  background: var(--accent);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.playhead::before {
+  top: 24px;
+  bottom: 0;
+  width: 2px;
+  border-radius: 1px;
+}
+
+.playhead::after {
+  top: 15px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+/* The native control covers the whole tape, so any point of it can be dragged. */
+
+.track input {
+  --thumb: 32px;
+  position: absolute;
+  top: 0;
+  left: calc(var(--thumb) / -2);
+  width: calc(100% + var(--thumb));
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.track input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: calc(var(--ruler) + var(--lanes));
+  appearance: none;
+}
+
+.track input::-moz-range-thumb {
+  width: var(--thumb);
+  height: calc(var(--ruler) + var(--lanes));
+  border: 0;
+}
+
+.track input:disabled {
+  cursor: default;
+}
+
+.track:has(:focus-visible) {
+  border-radius: var(--radius-item);
+  outline: 2px solid var(--accent);
+  outline-offset: 18px;
+}
+
+.empty .playhead,
+.empty .cover {
+  display: none;
+}
+
+.no-recording {
+  position: absolute;
+  top: calc(var(--ruler) + var(--lanes) / 2);
+  left: 0;
+  padding-right: 16px;
+  background: var(--bg);
+  color: var(--text);
+  transform: translateY(-50%);
+}
+
+/* Every moment takes the same space, so the page does not jump while the tape moves. */
+
+.moments {
+  display: grid;
+  align-content: start;
+  min-height: 116px;
+  padding-bottom: 20px;
+}
+
+.moment-step {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.moment-step.current {
+  visibility: visible;
+}
+
+.moment-speaker,
+.no-moment {
+  color: var(--soft);
+}
+
+.moment-text {
+  margin-top: 4px;
+  color: var(--faint);
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.moment-text .said {
+  color: var(--text);
+}
+
+.moment-text .broken {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.moment-text .broken.said {
+  color: var(--error);
+}
+
+/* Checks and correction */
+
+.review {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.checks {
+  min-width: 0;
+  padding-block: 28px;
+}
+
+.checks h2 {
+  padding-inline: var(--pad);
+}
+
+.check-list {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0 calc(var(--pad) - var(--item-inset));
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px var(--item-inset);
+  border: 0;
+  border-radius: var(--radius-item);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.check {
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+button.check:focus-visible {
+  outline-offset: -2px;
+}
+
+.check .outcome {
+  margin-top: 1px;
+}
+
+.check-text {
+  display: grid;
+}
+
+.check-detail {
+  color: var(--soft);
+}
+
+.fix {
+  display: grid;
+  align-self: start;
+  align-content: start;
+  justify-items: start;
+  gap: 16px;
+  min-width: 0;
+  margin: 28px var(--pad) 28px 0;
+  padding: 28px;
+  border-radius: var(--radius-panel);
+  background: var(--raised);
+}
+
+.fix-text {
+  max-width: 34em;
+}
+
+.fix button:disabled {
+  background: none;
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--soft);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .case:hover,
+  button.check:hover {
+    background: var(--raised);
+  }
+
+  .quiet-button:disabled:hover {
+    filter: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .bench,
+  .review {
+    grid-template-columns: 1fr;
+  }
+
+  .case-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .case {
+    align-content: start;
+  }
+
+  .recorder,
+  .fix {
+    margin: 0 calc(var(--pad) - var(--item-inset)) 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .recorder-top {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .run-button {
+    width: 100%;
+  }
+
+  .tape {
+    --lane: 88px;
+    --groove-end: 12px;
+    grid-template-columns: 1fr;
+    padding-inline: var(--groove-end);
+  }
+
+  .lane-names,
+  .track {
+    grid-area: 1 / 1;
+  }
+
+  .lane-names {
+    z-index: 1;
+    align-items: start;
+    font-size: var(--small-size);
+    pointer-events: none;
+  }
+
+  .lane-names span {
+    padding-top: 6px;
+  }
+
+  .speech {
+    top: 38px;
+    height: 36px;
+  }
+
+  .speech path {
+    stroke-width: 2.5;
+  }
+
+  .wait {
+    top: 55px;
+  }
+
+  .wait:not(.too-long) span {
+    display: none;
+  }
+
+  .lookup {
+    top: 45px;
+  }
+
+  .lookup span {
+    display: none;
+  }
+}

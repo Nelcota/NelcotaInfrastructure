@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reservar vaga na balsa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top page">
+      <strong>Travessia Pedra Alta</strong>
+      <a href="tel:+550055550100">Ajuda: (00) 5555-0100</a>
+    </header>
+
+    <main>
+      <div class="intro page">
+        <h1>Reserve sua vaga na balsa</h1>
+        <p>
+          Saídas de <span id="travel-date">amanhã</span>, do continente para a ilha. A travessia
+          leva 20 minutos.
+        </p>
+      </div>
+
+      <section class="water" aria-label="Seu lugar na balsa">
+        <div class="page">
+          <svg id="deck" viewBox="0 0 960 268" role="img" aria-labelledby="deck-caption"></svg>
+          <p id="deck-caption" class="deck-caption" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <p id="no-departures" class="page notice" hidden>
+        <strong>Não há saídas amanhã.</strong> A balsa para quando o mar está agitado. Ligue para
+        (00) 5555-0100 para saber quando ela volta.
+      </p>
+
+      <form id="booking" class="page booking" method="post" novalidate>
+        <div class="column">
+          <fieldset>
+            <legend>Como você vai?</legend>
+            <div id="vehicles" class="choices"></div>
+          </fieldset>
+
+          <div class="people">
+            <div>
+              <span id="people-label" class="label">Quantas pessoas?</span>
+              <span id="people-hint" class="hint"></span>
+            </div>
+            <div class="stepper" role="group" aria-labelledby="people-label">
+              <button id="fewer-people" type="button" aria-label="Tirar uma pessoa">−</button>
+              <output id="people-count" aria-live="polite">1</output>
+              <button id="more-people" type="button" aria-label="Colocar mais uma pessoa">+</button>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Qual horário?</legend>
+            <div id="departures" class="choices" aria-describedby="departure-error"></div>
+            <p id="departure-error" class="error" role="alert" hidden></p>
+          </fieldset>
+        </div>
+
+        <div class="column">
+          <h2>Seus dados</h2>
+
+          <div class="field">
+            <label for="full-name">Nome completo</label>
+            <input
+              id="full-name"
+              name="full-name"
+              type="text"
+              autocomplete="name"
+              enterkeyhint="next"
+              maxlength="80"
+              required
+              aria-describedby="full-name-error"
+            />
+            <p id="full-name-error" class="error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="phone">Celular com DDD</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              autocomplete="tel-national"
+              enterkeyhint="next"
+              maxlength="20"
+              placeholder="(48) 99999-0000"
+              required
+              aria-describedby="phone-hint phone-error"
+            />
+            <p id="phone-hint" class="hint">
+              Usamos só para mandar o comprovante e avisar se a balsa atrasar.
+            </p>
+            <p id="phone-error" class="error" role="alert" hidden></p>
+          </div>
+
+          <div id="plate-field" class="field">
+            <label for="plate">Placa do veículo</label>
+            <input
+              id="plate"
+              name="plate"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              enterkeyhint="done"
+              maxlength="8"
+              placeholder="ABC1D23"
+              required
+              aria-describedby="plate-error"
+            />
+            <p id="plate-error" class="error" role="alert" hidden></p>
+          </div>
+
+          <dl id="price" class="price"></dl>
+
+          <p id="send-error" class="error send-error" role="alert" hidden></p>
+          <button id="submit" class="main-button" type="submit">Reservar</button>
+          <p class="hint">Você paga no embarque, em dinheiro, cartão ou Pix.</p>
+        </div>
+      </form>
+
+      <section id="confirmation" class="page confirmation" hidden>
+        <h2 id="confirmation-title" tabindex="-1">Vaga reservada</h2>
+        <p id="confirmation-text"></p>
+        <dl id="confirmation-details" class="price"></dl>
+        <button id="new-booking" class="plain-button" type="button">Fazer outra reserva</button>
+      </section>
+    </main>
+
+    <footer class="page">
+      Tela de exemplo. A empresa, os horários e os preços são inventados.
+    </footer>
+
+    <script type="module" src="./screen.js"></script>
+  </body>
+</html>

@@ -1,0 +1,396 @@
+:root {
+  --ink: #12211d;
+  --soft-ink: #4a5a54;
+  --line: #c3cdc9;
+  --field-line: #6d7d77;
+  --deck: #14523f;
+  --deck-dark: #0c382b;
+  --water: #cbe2dd;
+  --yours: #d92f3a;
+  --error: #b01e2a;
+  --radius: 6px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font:
+    400 1.0625rem/1.5 Overpass,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+
+h1,
+h2,
+p,
+dl,
+dd,
+fieldset {
+  margin: 0;
+}
+
+.page {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding-block: 12px;
+}
+
+.top strong {
+  font-weight: 800;
+}
+
+.top a {
+  padding-block: 10px;
+  color: var(--deck);
+}
+
+.intro {
+  padding-block: 24px 28px;
+}
+
+h1 {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.intro p {
+  max-width: 60ch;
+  margin-top: 10px;
+}
+
+/* Ferry */
+
+.water {
+  background: var(--water);
+  padding-block: 28px 22px;
+}
+
+#deck {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hull {
+  fill: var(--deck-dark);
+}
+
+.floor {
+  fill: var(--deck);
+}
+
+.marking {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.free-slot {
+  fill: none;
+  stroke: #9cc4b7;
+  stroke-width: 2.5;
+  stroke-dasharray: 9 8;
+}
+
+.taken {
+  fill: #a9c2ba;
+}
+
+.taken-glass {
+  fill: var(--deck-dark);
+}
+
+.yours {
+  fill: var(--yours);
+  stroke: #fff;
+  stroke-width: 5;
+}
+
+.yours-glass {
+  fill: #fff;
+}
+
+.deck-caption {
+  margin-top: 14px;
+}
+
+@media (max-width: 720px) {
+  .deck-caption {
+    min-height: 4.5em;
+  }
+}
+
+/* Form */
+
+.booking {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 40px 72px;
+  padding-block: 40px 56px;
+}
+
+.column {
+  min-width: 0;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend,
+h2 {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: center;
+  min-height: 56px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.choice input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--deck);
+}
+
+.choice-name {
+  font-weight: 600;
+}
+
+.choice-note {
+  color: var(--soft-ink);
+  text-align: end;
+}
+
+.choice.unavailable .choice-name {
+  color: var(--soft-ink);
+  font-weight: 400;
+}
+
+.people {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px 36px;
+}
+
+.label,
+label:not(.choice) {
+  display: block;
+  font-weight: 600;
+}
+
+.hint {
+  display: block;
+  color: var(--soft-ink);
+  font-size: 1rem;
+}
+
+.stepper {
+  display: grid;
+  flex: none;
+  grid-template-columns: 48px 48px 48px;
+  align-items: center;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.stepper button {
+  height: 46px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--deck);
+  font: inherit;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  color: #9aa5a1;
+  cursor: default;
+}
+
+.stepper output {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+h2 + .field {
+  margin-top: 16px;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+.field input {
+  width: 100%;
+  min-height: 50px;
+  margin-block: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.field input::placeholder {
+  color: #68756f;
+}
+
+.field input[aria-invalid="true"] {
+  border: 2px solid var(--error);
+  padding-inline: 13px;
+}
+
+#plate {
+  text-transform: uppercase;
+}
+
+#plate::placeholder {
+  text-transform: none;
+}
+
+.error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+#departure-error {
+  margin-top: 10px;
+}
+
+.send-error {
+  margin-bottom: 14px;
+}
+
+.price {
+  margin-block: 28px 18px;
+}
+
+.price div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 6px;
+}
+
+.price dd {
+  overflow-wrap: anywhere;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.price .total {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ink);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.main-button,
+.plain-button {
+  min-height: 54px;
+  padding: 10px 24px;
+  border: 1px solid var(--deck);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-button {
+  width: 100%;
+  margin-bottom: 10px;
+  background: var(--deck);
+  color: #fff;
+}
+
+.main-button:hover {
+  background: var(--deck-dark);
+}
+
+.main-button:disabled {
+  cursor: progress;
+}
+
+.plain-button {
+  background: #fff;
+  color: var(--deck);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+#confirmation-title:focus {
+  outline: none;
+}
+
+.notice,
+.confirmation {
+  padding-block: 40px 56px;
+}
+
+.confirmation .price,
+.confirmation p {
+  max-width: 560px;
+}
+
+.confirmation h2 {
+  font-size: 2rem;
+}
+
+footer {
+  padding-block: 20px 32px;
+  color: var(--soft-ink);
+  font-size: 1rem;
+}

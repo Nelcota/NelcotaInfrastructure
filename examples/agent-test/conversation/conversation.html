@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Teste do agente de atendimento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap"
+    />
+    <link rel="stylesheet" href="conversation.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <header class="top row">
+        <span class="brand">Loja Varal</span>
+        <span class="subject">Agente de atendimento</span>
+      </header>
+
+      <main>
+        <div class="overview row">
+          <h1 id="verdict">Ainda não pode atender <span>1 com problema, 1 sem teste</span></h1>
+          <fieldset>
+            <legend class="visually-hidden">Escolha o caso</legend>
+            <div id="cases" class="case-row"></div>
+          </fieldset>
+        </div>
+
+        <section class="result" aria-labelledby="result-title">
+          <div>
+            <h2 id="result-title"></h2>
+            <p id="result-text"></p>
+          </div>
+          <button id="next-action" class="main-button" type="button">
+            <span id="next-action-text"></span>
+            <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 10h12M11 5l5 5-5 5" />
+            </svg>
+          </button>
+        </section>
+
+        <section class="conversation" aria-labelledby="conversation-title">
+          <div class="conversation-top">
+            <h2 id="conversation-title">Conversa</h2>
+            <button id="run" class="quiet-button" type="button">Rodar de novo</button>
+          </div>
+          <ol id="messages" class="messages"></ol>
+          <p id="no-conversation" class="no-conversation">
+            A conversa entre o cliente e o agente aparece aqui, com os erros marcados.
+          </p>
+        </section>
+
+        <p id="status" class="visually-hidden" role="status"></p>
+      </main>
+
+      <footer class="row">
+        Tela de exemplo. A loja e as conversas são inventadas, e nenhuma IA é chamada aqui.
+      </footer>
+    </div>
+
+    <script type="module" src="./conversation.ts"></script>
+  </body>
+</html>

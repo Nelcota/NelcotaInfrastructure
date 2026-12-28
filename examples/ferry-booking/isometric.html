@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Reservar lugar na balsa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap"
+    />
+    <link rel="stylesheet" href="isometric.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <header class="top row">
+        <span class="brand">Travessia Pedra Alta</span>
+        <a class="help" href="tel:+550055550100">Ajuda <span>(00) 5555-0100</span></a>
+      </header>
+
+      <main>
+        <div class="intro row">
+          <h1>Reserve seu lugar <span id="travel-date">para amanhã</span></h1>
+          <p>Do continente para a ilha em 20 minutos. Você paga só no embarque.</p>
+        </div>
+
+        <p id="no-departures" class="notice row" hidden>
+          Não há saídas amanhã. A balsa para quando o mar está agitado. Ligue para (00) 5555-0100
+          para saber quando ela volta.
+        </p>
+
+        <form id="booking" method="post" novalidate>
+          <fieldset class="departures row">
+            <legend class="visually-hidden">Escolha o horário</legend>
+            <div id="departures" class="departure-grid" aria-describedby="departure-error"></div>
+          </fieldset>
+
+          <div class="stage row">
+            <div id="ferry-area" class="ferry">
+              <svg id="ferry" role="img" aria-labelledby="ferry-caption"></svg>
+              <span id="marker" class="marker" aria-hidden="true">Você</span>
+              <p id="ferry-caption" class="ferry-caption" aria-live="polite"></p>
+              <p id="departure-error" class="error ferry-error" role="alert" hidden></p>
+            </div>
+
+            <div class="travel">
+              <fieldset>
+                <legend>Como você vai</legend>
+                <div id="vehicles" class="vehicle-grid"></div>
+              </fieldset>
+
+              <div class="people">
+                <div>
+                  <span id="people-label" class="label">Pessoas</span>
+                  <span id="people-hint" class="hint"></span>
+                </div>
+                <div class="stepper" role="group" aria-labelledby="people-label">
+                  <button
+                    id="fewer-people"
+                    class="small-button"
+                    type="button"
+                    aria-label="Tirar uma pessoa"
+                  >
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10" /></svg>
+                  </button>
+                  <output id="people-count" aria-live="polite">1</output>
+                  <button
+                    id="more-people"
+                    class="small-button"
+                    type="button"
+                    aria-label="Colocar mais uma pessoa"
+                  >
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finish row">
+            <div class="details">
+              <h2>Seus dados</h2>
+
+              <div class="field wide">
+                <label for="full-name">Nome completo</label>
+                <input
+                  id="full-name"
+                  name="full-name"
+                  type="text"
+                  autocomplete="name"
+                  enterkeyhint="next"
+                  maxlength="80"
+                  required
+                  aria-describedby="full-name-error"
+                />
+                <p id="full-name-error" class="error" role="alert" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="phone">Celular com DDD</label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  autocomplete="tel-national"
+                  enterkeyhint="next"
+                  maxlength="20"
+                  placeholder="(48) 99999-0000"
+                  required
+                  aria-describedby="phone-hint phone-error"
+                />
+                <p id="phone-hint" class="hint">Só para o comprovante e avisos de atraso.</p>
+                <p id="phone-error" class="error" role="alert" hidden></p>
+              </div>
+
+              <div id="plate-field" class="field">
+                <label for="plate">Placa do veículo</label>
+                <input
+                  id="plate"
+                  name="plate"
+                  type="text"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  enterkeyhint="done"
+                  maxlength="8"
+                  placeholder="ABC1D23"
+                  required
+                  aria-describedby="plate-error"
+                />
+                <p id="plate-error" class="error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div class="summary">
+              <h2>Valor</h2>
+              <dl id="price"></dl>
+              <p class="total"><span>Total</span> <strong id="total"></strong></p>
+              <p id="send-error" class="error" role="alert" hidden></p>
+              <button id="submit" class="main-button" type="submit">
+                <span id="submit-text">Reservar lugar</span>
+                <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" />
+                </svg>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+              <p id="send-status" class="visually-hidden" role="status"></p>
+            </div>
+          </div>
+        </form>
+
+        <section
+          id="confirmation"
+          class="confirmation row"
+          aria-labelledby="confirmation-title"
+          hidden
+        >
+          <div class="ticket">
+            <div class="ticket-main">
+              <h2 id="confirmation-title" tabindex="-1">Lugar reservado</h2>
+              <p class="ticket-time" id="ticket-time"></p>
+              <p id="confirmation-text"></p>
+            </div>
+            <dl id="ticket-details" class="ticket-stub"></dl>
+          </div>
+          <button id="new-booking" class="quiet-button" type="button">Fazer outra reserva</button>
+        </section>
+      </main>
+
+      <footer class="row">
+        Tela de exemplo. A empresa, os horários e os preços são inventados.
+      </footer>
+    </div>
+
+    <script type="module" src="./isometric.ts"></script>
+  </body>
+</html>

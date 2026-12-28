@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Testes do agente</title>
+    <script>
+      try {
+        const isCollapsed = localStorage.getItem("agent-tests-sidebar") === "collapsed";
+        document.documentElement.dataset.sidebar = isCollapsed ? "collapsed" : "open";
+      } catch {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap"
+    />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <p id="status" class="visually-hidden" role="status"></p>
+    <div class="app-shell">
+      <nav id="sidebar" class="sidebar" aria-label="Menu"></nav>
+
+      <div class="main-column">
+        <header class="main-topbar">
+          <button
+            id="menu-button"
+            class="icon-button menu-button"
+            type="button"
+            aria-label="Abrir menu"
+            aria-controls="drawer"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12M2 11h12" /></svg>
+          </button>
+          <nav aria-label="Caminho"><ol id="breadcrumb" class="breadcrumb"></ol></nav>
+          <a id="readiness" class="readiness" href="#/casos"></a>
+          <button id="search-button" class="search-button" type="button">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="M10.5 10.5 14 14" />
+            </svg>
+            <span class="search-button-text">Buscar</span>
+            <kbd id="search-shortcut"></kbd>
+          </button>
+        </header>
+
+        <main id="view"></main>
+      </div>
+
+      <dialog id="drawer" class="drawer" aria-label="Menu" closedby="any">
+        <nav id="drawer-sidebar" class="sidebar" aria-label="Menu"></nav>
+      </dialog>
+    </div>
+
+    <dialog id="search" class="search" aria-label="Buscar" closedby="any">
+      <form class="search-top" method="dialog">
+        <label class="visually-hidden" for="search-field">Buscar casos, regras e páginas</label>
+        <input
+          id="search-field"
+          type="search"
+          maxlength="80"
+          placeholder="Buscar casos, regras e páginas"
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+        />
+        <button class="text-button" type="submit">Fechar</button>
+      </form>
+      <div id="search-results" class="search-results"></div>
+    </dialog>
+
+    <div id="tooltip" class="tooltip" popover="manual" aria-hidden="true"></div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

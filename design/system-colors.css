@@ -1,0 +1,35 @@
+/* Colors of a complete system, measured in the picture the user sent as the reference.
+   Import it after base.css. It changes only colors. */
+
+:root {
+  /* Surfaces, from the back to the front */
+  --bg: #191919;
+  --sidebar-bg: #1c1c1c;
+  --raised: #232323;
+  --raised-strong: #303030;
+  --row-active: #292929;
+  --tag: #3e3e3e;
+  --line: #2e2e2e;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --field-line: #707070; /* At least 3:1 on --bg, --sidebar-bg and --raised */
+
+  /* Text and icons */
+  --text: #fafafa;
+  --menu-text: #e8e8e8;
+  --soft: #c1c1c1;
+  --faint: var(--soft);
+  --unavailable: #909090;
+
+  /* Green: where the person is and what is right. Amber: what needs attention. */
+  --accent: #64d8a4;
+  --success: #00d492;
+  --success-bg: #1e3a30;
+  --error: #ffb900;
+  --error-bg: #44351e;
+
+  --button-main-fill: linear-gradient(#fff, #e6e6e6);
+  --button-quiet-fill: linear-gradient(#333, #292929);
+  --button-quiet-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px #3e3e3e, 0 1px 2px rgb(0 0 0 / 0.4),
+    0 4px 10px -4px rgb(0 0 0 / 0.5);
+}

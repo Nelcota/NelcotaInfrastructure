@@ -1,0 +1,2 @@
+# The formatter expects LF. Without this, Git on Windows changes every line ending and the check fails.
+* text=auto eol=lf

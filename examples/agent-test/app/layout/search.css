@@ -1,0 +1,130 @@
+/* Search over everything, opened from the top bar or with the keyboard */
+
+.search {
+  width: min(640px, 100% - 32px);
+  max-height: min(640px, 100dvh - 32px);
+  margin-top: max(16px, 12dvh);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--raised);
+  color: var(--text);
+}
+
+.search[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-top {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 16px;
+  padding: 12px 24px 12px 12px;
+}
+
+#search-field {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+}
+
+#search-field:focus-visible {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.search-results {
+  min-height: 200px;
+  padding: 0 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.search-results h2 {
+  padding: 12px 12px 4px;
+  color: var(--faint);
+  font-size: var(--small-size);
+  letter-spacing: 0;
+}
+
+.search-results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: var(--radius-row);
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.search-result > svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.search-result:focus-visible {
+  outline-offset: -2px;
+}
+
+.search-text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+}
+
+.search-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-detail {
+  overflow: hidden;
+  max-width: 45%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-empty {
+  padding: 24px 12px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .search-result:hover {
+    background: var(--row-active);
+  }
+}
+
+@media (width < 48rem) {
+  .search-text {
+    display: grid;
+    gap: 2px;
+  }
+
+  .search-name {
+    white-space: normal;
+  }
+
+  .search-detail {
+    max-width: none;
+    font-size: var(--small-size);
+  }
+}
