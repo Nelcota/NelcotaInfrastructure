@@ -226,4 +226,10 @@ export const codeCases: Record<string, LintCase> = {
       (_, index) => `export const part${index} = ${index};\n`,
     ).join(""),
   },
+  "class that only holds functions": {
+    rule: "no-extraneous-class",
+    wrong:
+      "export class Money {\n  static double(cents: number) {\n    return cents * 2;\n  }\n}\n",
+    right: "export const double = (cents: number) => cents * 2;\n",
+  },
 };

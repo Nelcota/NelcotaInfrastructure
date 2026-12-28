@@ -21,6 +21,7 @@ Use the simplest structure that keeps each part easy to find, read, test and cha
 - A business rule lives in exactly one place. Code that only looks alike can repeat until the third use.
 - Start with one application split into modules. A microservice, queue or cache needs a measured reason.
 - Between two solutions that work, pick the one with fewer parts. If you think the bigger one is needed, explain why and ask first.
+- When there is a real problem to solve, `patterns.md` goes from the problem to the simplest solution.
 
 ## Organization
 
