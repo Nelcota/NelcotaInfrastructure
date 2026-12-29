@@ -9,6 +9,9 @@ export const MAX_QUERY_LENGTH = 80;
 
 const DEFAULT_WAIT_SECONDS = 5;
 const MINUTE_MS = 60_000;
+
+// The last moment that a Date can hold. After it, writing the date throws.
+const MAX_DATE_MS = 8_640_000_000_000_000;
 const UNTESTED_IDS = new Set(["sistema-fora", "defeito"]);
 
 export type Situation = "running" | "failed" | "untested" | "passed";
@@ -69,6 +72,7 @@ function isHistoryEntry(value: unknown): value is HistoryEntry {
   return (
     Number.isSafeInteger(finishedAtMs) &&
     Number(finishedAtMs) >= 0 &&
+    Number(finishedAtMs) <= MAX_DATE_MS &&
     Number.isSafeInteger(failures) &&
     Number(failures) >= 0
   );

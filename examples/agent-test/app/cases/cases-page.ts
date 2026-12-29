@@ -25,6 +25,13 @@ function countOf(situation: Situation | null): number {
   return CATALOG.filter((item) => situation === null || getSituation(item) === situation).length;
 }
 
+// The button keeps the focus while it waits, so it is not disabled and has to refuse here.
+function runAll(): void {
+  if (countOf("running") === 0) {
+    runCases(CATALOG);
+  }
+}
+
 function createQueryField(): HTMLInputElement {
   const field = document.createElement("input");
   field.type = "search";
@@ -96,7 +103,8 @@ export function createCasesPage(initialFilter: CaseFilter): Page {
   foundText.setAttribute("role", "status");
 
   const choices = createChoices((situation) => changeFilter({ situation }));
-  const runAllButton = button("quiet-button", () => runCases(CATALOG), "Testar todos");
+  const runAllButton = button("quiet-button", runAll, "Testar todos");
+  runAllButton.id = "run-all";
 
   function changeFilter(changes: Partial<CaseFilter>): void {
     filter = { ...filter, ...changes };

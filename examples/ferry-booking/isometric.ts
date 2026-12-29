@@ -24,6 +24,13 @@ interface Choice {
   peopleCount: number;
 }
 
+interface Booking {
+  departure: Departure;
+  vehicle: Vehicle;
+  peopleCount: number;
+  name: string;
+}
+
 interface Field {
   input: HTMLInputElement;
   check: (text: string) => string | null;
@@ -296,6 +303,15 @@ function firstProblem(): HTMLElement | null {
   return invalidFields[0]?.input ?? null;
 }
 
+function readBooking(): Booking {
+  return {
+    departure: selectedDeparture(),
+    vehicle: selectedVehicle(),
+    peopleCount: choice.peopleCount,
+    name: getElement("full-name", HTMLInputElement).value.trim(),
+  };
+}
+
 // Stands in for the server. Open the page with #sem-internet to see it fail.
 function sendBooking(): Promise<{ code: string }> {
   return new Promise((resolve, reject) => {
@@ -317,8 +333,8 @@ function setSending(isSending: boolean): void {
   byId("send-status").textContent = isSending ? "Enviando sua reserva" : "";
 }
 
-function showTicket(code: string): void {
-  const departure = selectedDeparture();
+// The form can change while the booking is sent, so the ticket never reads it again.
+function showTicket(code: string, { departure, vehicle, peopleCount, name }: Booking): void {
   const details = byId("ticket-details");
 
   byId("ticket-time").textContent = departure.time;
@@ -326,12 +342,8 @@ function showTicket(code: string): void {
     `Chegue até ${departure.arriveBy} e mostre o código na entrada. O comprovante vai para o seu celular.`;
   details.replaceChildren();
   addLine(details, "Código", code);
-  addLine(details, "Nome", getElement("full-name", HTMLInputElement).value.trim());
-  addLine(
-    details,
-    "A pagar no embarque",
-    formatCents(totalCents(selectedVehicle(), choice.peopleCount)),
-  );
+  addLine(details, "Nome", name);
+  addLine(details, "A pagar no embarque", formatCents(totalCents(vehicle, peopleCount)));
 
   form.hidden = true;
   byId("confirmation").hidden = false;
@@ -352,11 +364,13 @@ async function submitBooking(): Promise<void> {
     return;
   }
 
+  const booking = readBooking();
+
   setSending(true);
 
   try {
-    const booking = await sendBooking();
-    showTicket(booking.code);
+    const { code } = await sendBooking();
+    showTicket(code, booking);
   } catch (error) {
     console.error(error);
     showError(
