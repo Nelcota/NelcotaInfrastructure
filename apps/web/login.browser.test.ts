@@ -28,14 +28,12 @@ function isLoginCentered(view: Bun.WebView) {
 function handsMeet(view: Bun.WebView) {
   return read(
     view,
-    `(async () => {
+    `(() => {
       const hands = [...document.querySelectorAll("main img")].map(image => image.parentElement);
-      const motion = hands.flatMap(hand => hand.getAnimations());
-      await Promise.all(motion.map(animation => animation.finished));
       const [left, right] = hands.map(hand => hand.getBoundingClientRect());
       const center = document.documentElement.clientWidth / 2;
 
-      return document.querySelector("form").hidden && left.width > 0 && right.width > 0 &&
+      return document.querySelector("form") === null && left.width > 0 && right.width > 0 &&
         Math.abs(left.right - center) < 1 && Math.abs(right.left - center) < 1 &&
         Math.abs(left.top - right.top) < 1 && left.left <= 0 && right.right >= center * 2 - 1;
     })()`,
@@ -68,10 +66,10 @@ test("registers with Enter, restores the session and joins the hands on sign-in"
     await view.press("Enter");
     await waitForText(view, "reader@example.test");
     await waitForText(view, "Sair da conta");
-    expect(await handsMeet(view)).toBe("true");
+    await expect.poll(() => handsMeet(view), { timeout: 3000 }).toBe("true");
     await view.reload();
     await waitForText(view, "reader@example.test");
-    expect(await handsMeet(view)).toBe("true");
+    await expect.poll(() => handsMeet(view), { timeout: 3000 }).toBe("true");
     await view.click("#logout");
     await waitForText(view, "Criar conta");
     await view.click("#email");
@@ -81,7 +79,7 @@ test("registers with Enter, restores the session and joins the hands on sign-in"
     await view.click("#submit");
     await waitForText(view, "reader@example.test");
     await waitForText(view, "Sair da conta");
-    expect(await handsMeet(view)).toBe("true");
+    await expect.poll(() => handsMeet(view), { timeout: 3000 }).toBe("true");
     expect(await read(view, "document.cookie")).toBe("");
     expect(page.errors).toEqual([]);
   } finally {
@@ -140,6 +138,31 @@ test("requests a link on a phone and resets the password from the email", async 
     await waitForText(reset, "Link inválido ou expirado");
     expect(page.errors).toEqual([]);
     expect(resetPage.errors).toEqual([]);
+  } finally {
+    await server.stop(true);
+  }
+});
+
+test("keeps the form still while both arms drift and respects reduced motion", async () => {
+  using database = new Database(":memory:");
+  const server = await startServer(database, crypto.randomUUID(), 0);
+  try {
+    using page = await openPage(server.url.href);
+    const { view } = page;
+    await waitForText(view, "Criar conta");
+    const preference = (value: string) =>
+      view.cdp("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-reduced-motion", value }],
+      });
+    const running = `[...document.querySelectorAll("main img")].filter(image =>
+        image.getAnimations().some(animation => animation.playState === "running")).length`;
+    await preference("no-preference");
+    await expect.poll(() => read(view, running)).toBe("2");
+    expect(await isLoginCentered(view)).toBe("true");
+    await preference("reduce");
+    await expect.poll(() => read(view, running)).toBe("0");
+    expect(await isLoginCentered(view)).toBe("true");
+    expect(page.errors).toEqual([]);
   } finally {
     await server.stop(true);
   }

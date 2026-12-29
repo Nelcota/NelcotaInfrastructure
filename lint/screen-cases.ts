@@ -75,7 +75,13 @@ export const screenCases: Record<string, LintCase> = {
     rule: "aria-role",
     file: "case.tsx",
     wrong: 'export const nodes: unknown[] = [<div role="datepicker" />];\n',
-    right: 'export const nodes: unknown[] = [<div role="status" />];\n',
+    right: 'export const nodes: unknown[] = [<div role="alert" />];\n',
+  },
+  "ARIA role in place of a native element": {
+    rule: "prefer-tag-over-role",
+    file: "case.tsx",
+    wrong: 'export const nodes: unknown[] = [<div role="status" />];\n',
+    right: "export const nodes: unknown[] = [<output />];\n",
   },
   "list without a key": {
     rule: "jsx-key",

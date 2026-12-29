@@ -37,14 +37,16 @@
   font-size: var(--tiny-size);
 }
 
-span:has(svg),
 #reveal {
   display: grid;
   place-items: center;
 }
 
 .security svg,
-.field svg {
+.field svg,
+.main-button svg {
+  flex-shrink: 0;
+  stroke-width: 1.65;
   width: 20px;
   height: 20px;
 }
@@ -79,7 +81,7 @@ section {
   width: calc((100vw - 100%) / 2);
   overflow: clip;
   position: absolute;
-  transform: translateY(-52%);
+  translate: 0 -52%;
 }
 
 .illustration div:first-child {
@@ -107,7 +109,7 @@ h1 {
   padding: 0;
 }
 
-:is(h1, #error):focus-visible {
+#error:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
   border-radius: var(--radius-tag);
@@ -125,18 +127,13 @@ h1 {
   gap: 12px;
 }
 
-.main-button svg {
-  width: 20px;
-  height: 20px;
-}
-
 label {
   display: block;
   font-size: var(--small-size);
   font-weight: 500;
 }
 
-#email-group:not([hidden]) + #password-group {
+#email-group + #password-group {
   margin-top: 20px;
 }
 
@@ -156,7 +153,7 @@ label {
 }
 
 .field:has(#password),
-form:has(#password-group[hidden]) .field:has(#email) {
+form:not(:has(#password-group)) .field:has(#email) {
   anchor-name: --access-field;
 }
 
@@ -201,7 +198,7 @@ button:not(.main-button, .quiet-button) {
   font-size: var(--small-size);
 }
 
-#forgot[hidden] + #submit {
+form:not(:has(#forgot)) #submit {
   margin-top: 24px;
 }
 
@@ -275,7 +272,7 @@ button:disabled {
   .illustration div {
     width: 46%;
     position: static;
-    transform: none;
+    translate: none;
   }
 
   .illustration img {
@@ -296,7 +293,7 @@ button:disabled {
     height: 48px;
   }
 
-  #email-group:not([hidden]) + #password-group,
+  #email-group + #password-group,
   #alternative {
     margin-top: 12px;
   }
@@ -330,8 +327,7 @@ button:disabled {
 }
 
 @media (max-height: 740px) and (max-width: 720px) {
-  section:has(form:not([hidden]) #email-group:not([hidden]) + #password-group:not([hidden]))
-    #subtitle {
+  section:has(#email-group + #password-group) #subtitle {
     display: none;
   }
 
@@ -344,7 +340,7 @@ button:disabled {
   }
 }
 
-section:has(#logout:not([hidden])) {
+section:has(#logout) {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -367,13 +363,32 @@ section:has(#logout:not([hidden])) {
   .illustration div {
     position: static;
     width: 50%;
-    transform: none;
-    transform-origin: top left;
+    translate: none;
   }
 
   #logout,
   #error {
     order: 2;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 calc(-1 * var(--lift));
+  }
+  to {
+    translate: 0 var(--lift);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  section:has(form) .illustration img {
+    --lift: clamp(3px, 0.4vw, 7px);
+    animation: drift 3.2s ease-in-out -0.8s infinite alternate;
+  }
+
+  section:has(form) .illustration div:last-child img {
+    animation-delay: -3.2s;
   }
 }
 

@@ -1,6 +1,7 @@
 import type { Database } from "bun:sqlite";
-import { basename } from "node:path";
+import { join } from "node:path";
 
+import start from "../../dist/server/server.js";
 import { createAuthHandler } from "./auth/auth";
 import type { Settings } from "./auth/provider";
 
@@ -15,22 +16,16 @@ const policy = [
   "object-src 'none'",
 ].join("; ");
 
-async function buildPage() {
-  const bundle = await Bun.build({
-    entrypoints: [`${import.meta.dir}/../web/login.html`],
-    minify: true,
-    target: "browser",
-  });
-
+function assets() {
+  const directory = join(import.meta.dir, "../../dist/client");
   const routes: Record<string, Response> = {};
-  for (const file of bundle.outputs) {
-    const path = file.path.endsWith(".html") ? "/" : "/" + basename(file.path);
-    routes[path] = new Response(file, {
+
+  for (const path of new Bun.Glob("assets/*").scanSync(directory)) {
+    const file = Bun.file(join(directory, path));
+    routes["/" + path.replaceAll("\\", "/")] = new Response(file, {
       headers: {
-        "content-security-policy": policy,
-        "referrer-policy": "no-referrer",
+        "cache-control": "public, max-age=31536000, immutable",
         "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
       },
     });
   }
@@ -44,26 +39,34 @@ export async function startServer(
   port: number,
   options: Partial<Pick<Settings, "origin" | "sendReset">> = {},
 ) {
-  const routes = await buildPage();
   const server = Bun.serve({
     hostname: "127.0.0.1",
     port,
     development: false,
     maxRequestBodySize: MAX_BODY_BYTES,
-    routes,
+    routes: assets(),
     async fetch(request, listener): Promise<Response> {
       const address = listener.requestIP(request)?.address;
       if (address === undefined || address === "") {
         return new Response(null, { status: 403 });
       }
 
-      if (new URL(request.url).pathname === "/health") {
-        return new Response(null, { status: 204 });
-      }
-
       const handle = await ready;
+      const nonce = crypto.randomUUID();
+      const response = await start.fetch(request, {
+        context: { nonce, authenticate: (incoming) => handle(incoming, address) },
+      });
 
-      return handle(request, address);
+      response.headers.set(
+        "content-security-policy",
+        policy + "; script-src 'self' 'nonce-" + nonce + "'",
+      );
+      response.headers.set("referrer-policy", "no-referrer");
+      response.headers.set("x-content-type-options", "nosniff");
+      response.headers.set("x-frame-options", "DENY");
+      response.headers.set("cache-control", "no-store");
+
+      return response;
     },
   });
 

@@ -1,3 +1,4 @@
+import { Resend } from "resend";
 import * as z from "zod";
 
 import { email, RESET_MINUTES } from "../../../packages/contracts/account";
@@ -28,31 +29,24 @@ function message(address: string, link: string) {
   };
 }
 
-export function resend(
-  key: string | undefined,
-  deliver: (request: Request) => Promise<Response> = fetch,
-) {
+export function resend(key: string | undefined, baseUrl = "https://api.resend.com") {
   if (key === undefined || !/^re_[\w-]{16,150}$/.test(key)) {
     throw new Error("Set RESEND_API_KEY to a sending key for nelcota.com.");
   }
 
+  const client = new Resend(key, { baseUrl });
+
   return async (address: string, link: string) => {
-    const request = new Request("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        authorization: "Bearer " + key,
-        "content-type": "application/json",
-        "idempotency-key": crypto.randomUUID(),
-      },
-      body: JSON.stringify(message(address, link)),
+    const options = {
+      idempotencyKey: crypto.randomUUID(),
       redirect: "error",
       signal: AbortSignal.timeout(8000),
-    });
-    const response = await deliver(request);
-    if (!response.ok) {
+    };
+    const result = await client.emails.send(message(address, link), options);
+    if (result.error !== null) {
       throw new Error("Resend rejected the email.");
     }
 
-    accepted.parse(await response.json());
+    accepted.parse(result.data);
   };
 }

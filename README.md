@@ -26,15 +26,19 @@ It needs [Bun](https://bun.com) 1.5 or later.
 ```sh
 bun install             # once
 bun run dev             # opens the examples at http://localhost:4173
-bun run login           # starts the account application at http://localhost:4174
+bun run login           # builds and starts the account application at http://localhost:4174
+bun run build           # generates the TanStack route tree and the client and server bundles
+bun run start           # starts the already built application
 bun run fix             # formats and fixes what it can
-bun run verify          # format, linter, types and fast tests
+bun run verify          # build, format, linter, types and fast tests
 bun run verify:browser  # tests of the screens, in the installed Edge or Chrome
 ```
 
 The examples are at `/agent-test/app/app`, `/agent-test/conversation/conversation`, `/agent-test/recording/agent-test` and `/ferry-booking/isometric`.
 
 ## Email and password login
+
+The account application uses TanStack Start with React. Vite builds the client and server from `apps/web`. TanStack Router generates the route tree under `.tanstack/`. Run `bun run build` after a fresh checkout before using the type checker or running individual server tests. Bun serves the built assets and passes each request to Start with a request-scoped authentication handler. TanStack Form validates the fields using the shared Zod contracts. Motion animates the hands when sign-in succeeds.
 
 Run `bun run login` and open [the login page](http://localhost:4174). Choose **Criar conta** and enter an email and a password of 15 to 128 characters. Registration starts a session immediately. There is no second factor or email verification. Treat the email as a login identifier only. Anyone can register an unused address, so it cannot prove ownership or justify access to other records.
 
@@ -61,7 +65,7 @@ bun kit/update-project.ts $project
 
 Then, in the new project:
 
-1. In `package.json`, change `name` and `dev`, remove the repository-only `login` script and remove unused dependencies (`better-auth`, `zod` and `lucide`).
+1. In `package.json`, change `name` and `dev`. Replace the account application's `build`, `start` and `login` scripts with the commands for the new project. Keep the build step in both verification scripts. Remove dependencies and compiler types that the new project does not use.
 2. Delete `design/` if the project has no screen or already has a design system.
 3. Run `bun install` and `bun run verify`. It must pass before the first commit.
 
