@@ -16,6 +16,7 @@ The rules have two layers: the text guides the writing, and the checks block wha
 | `hooks/`                     | Runs `bun run verify` when Claude finishes a turn                  |
 | `design/`                    | Colors, sizes and base styles of the house, with the contrast test |
 | `.github/`, `.gitattributes` | The same check on every pull request, and its template             |
+| `kit/`                       | The command that brings these rules to a project and updates them  |
 | `examples/`                  | Approved screens, to look at. Do not copy them to a product        |
 
 ## Commands
@@ -38,20 +39,36 @@ In PowerShell, from this folder, with the path of the new project in the first l
 
 ```powershell
 $project = "D:\my-project"
-New-Item -ItemType Directory -Force $project
-Copy-Item -Recurse CLAUDE.md, .claude, .github, .gitattributes, .gitignore, bunfig.toml, bun.lock, package.json, tsconfig.json, lint, hooks, design $project
+git init $project
+git pull
+bun kit/update-project.ts $project
 ```
 
 Then, in the new project:
 
 1. In `package.json`, change `name` and `dev`, and remove `lucide` if there are no icons.
-2. Delete `.claude/launch.json`, which opens the examples of this repository.
-3. Delete `design/` if the project has no screen or already has a design system.
-4. Run `bun install` and `bun run verify`. It must pass before the first line of code.
+2. Delete `design/` if the project has no screen or already has a design system.
+3. Run `bun install` and `bun run verify`. It must pass before the first commit.
+
+## Update a project
+
+Run the same command again, from this folder:
+
+```powershell
+git pull
+bun kit/update-project.ts D:\my-project
+```
+
+- It brings only what changed here since the last time and keeps what the project changed.
+- What the project deleted stays deleted.
+- When both changed the same lines, Git marks them with `<<<<<<<` in the file. Choose what stays.
+- It never commits. Run `bun install` and `bun run verify` in the project, review and then commit. To give up before that, run `git restore --staged --worktree .` in the project. The project had no other change, because the command refuses to start when there is one.
+
+The project keeps the version it received in `.claude/kit-version`. Commit that file and do not edit it.
 
 ## Use it in a project that already exists
 
-Do not overwrite its files. Copy `CLAUDE.md`, `.claude/`, `lint/` and `hooks/`, and join the rest by hand:
+Run the same command. The first time, it creates only the files that are missing and lists the ones that are different, without touching them. Join those by hand:
 
 - **`package.json`:** add the `fix`, `verify` and `verify:browser` scripts and the development packages.
 - **`bunfig.toml`:** start with a few rules and turn on the others little by little. All at once, old code gives hundreds of errors.
