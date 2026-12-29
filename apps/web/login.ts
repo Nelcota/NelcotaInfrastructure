@@ -21,6 +21,7 @@ import {
 } from "../../packages/contracts/account";
 
 const form = getElement("access", HTMLFormElement);
+const hands = Array.from(getElement("hands", HTMLDivElement).children);
 const address = getElement("email", HTMLInputElement);
 const passphrase = getElement("password", HTMLInputElement);
 const remember = getElement("remember", HTMLInputElement);
@@ -125,6 +126,46 @@ function showAccount(identifier: string) {
   title.focus();
 }
 
+async function enterAccount(identifier: string) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    showAccount(identifier);
+
+    return;
+  }
+
+  const fade = [title, subtitle, form, alternative].map(
+    (element) =>
+      element.animate({ opacity: [1, 0] }, { duration: 160, easing: "ease-out" }).finished,
+  );
+  await Promise.allSettled(fade);
+
+  // Measure both layouts in one frame, then move each half from its old position.
+  const before = hands.map((hand) => hand.getBoundingClientRect());
+  showAccount(identifier);
+  const after = hands.map((hand) => hand.getBoundingClientRect());
+  const motion = hands.map((hand, index) => {
+    const start = before[index];
+    const end = after[index];
+    if (start === undefined || end === undefined || end.width === 0) {
+      return Promise.resolve();
+    }
+
+    const offset = `translate(${start.left - end.left}px, ${start.top - end.top}px)`;
+    const scale = `scale(${start.width / end.width})`;
+
+    return hand.animate(
+      { transform: [`${offset} ${scale}`, "none"] },
+      { duration: 700, easing: "cubic-bezier(0.65, 0, 0.25, 1)" },
+    ).finished;
+  });
+
+  for (const element of [title, subtitle, logout]) {
+    element.animate({ opacity: [0, 1] }, { duration: 200, delay: 500, fill: "backwards" });
+  }
+
+  await Promise.allSettled(motion);
+}
+
 function setPending(busy: boolean) {
   pending = busy;
   for (const control of [submit, change, retry, logout, remember, reveal]) {
@@ -136,7 +177,10 @@ function setPending(busy: boolean) {
   const label = mode === "login" ? "Entrar" : "Criar conta";
   const progress = mode === "login" ? "Entrando…" : "Criando conta…";
   action.textContent = busy ? progress : label;
-  logout.replaceChildren(busy ? "Saindo…" : "Sair da conta", icon(LogOut));
+  logout.replaceChildren(
+    busy && logout.hidden === false ? "Saindo…" : "Sair da conta",
+    icon(LogOut),
+  );
 }
 
 function report(message: string) {
@@ -165,7 +209,13 @@ async function respond(operation: Operation, response: Response) {
   }
 
   const profile = account.parse(await response.json());
-  showAccount(profile.email);
+  if (operation === "session") {
+    showAccount(profile.email);
+
+    return;
+  }
+
+  await enterAccount(profile.email);
 }
 
 function reportFailure(status: number, operation: Operation) {

@@ -25,7 +25,24 @@ function isLoginCentered(view: Bun.WebView) {
   );
 }
 
-test("registers with Enter, restores the session, signs out and signs back in", async () => {
+function handsMeet(view: Bun.WebView) {
+  return read(
+    view,
+    `(async () => {
+      const hands = [...document.querySelectorAll("main img")].map(image => image.parentElement);
+      const motion = hands.flatMap(hand => hand.getAnimations());
+      await Promise.all(motion.map(animation => animation.finished));
+      const [left, right] = hands.map(hand => hand.getBoundingClientRect());
+      const center = document.documentElement.clientWidth / 2;
+
+      return document.querySelector("form").hidden && left.width > 0 && right.width > 0 &&
+        Math.abs(left.right - center) < 1 && Math.abs(right.left - center) < 1 &&
+        Math.abs(left.top - right.top) < 1 && left.left <= 0 && right.right >= center * 2 - 1;
+    })()`,
+  );
+}
+
+test("registers with Enter, restores the session and joins the hands on sign-in", async () => {
   using database = new Database(":memory:");
   const server = await startServer(database, crypto.randomUUID(), 0);
   try {
@@ -50,16 +67,21 @@ test("registers with Enter, restores the session, signs out and signs back in", 
     await view.type("a sample passphrase");
     await view.press("Enter");
     await waitForText(view, "reader@example.test");
+    await waitForText(view, "Sair da conta");
+    expect(await handsMeet(view)).toBe("true");
     await view.reload();
     await waitForText(view, "reader@example.test");
+    expect(await handsMeet(view)).toBe("true");
     await view.click("#logout");
     await waitForText(view, "Criar conta");
     await view.click("#email");
     await view.type("reader@example.test");
     await view.press("Tab");
     await view.type("a sample passphrase");
-    await view.press("Enter");
+    await view.click("#submit");
     await waitForText(view, "reader@example.test");
+    await waitForText(view, "Sair da conta");
+    expect(await handsMeet(view)).toBe("true");
     expect(await read(view, "document.cookie")).toBe("");
     expect(page.errors).toEqual([]);
   } finally {

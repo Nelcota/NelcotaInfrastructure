@@ -91,15 +91,16 @@ section {
   left: 100%;
 }
 
-/* Each fingertip ends just short of the midpoint of the source engraving. */
+/* The engraved fingertips sit eight pixels apart from the midpoint and six pixels apart vertically. */
 .illustration img {
   display: block;
-  width: 202%;
+  width: 201.7%;
   height: auto;
 }
 
 .illustration div:last-child img {
-  margin-left: -102%;
+  margin-left: -101.7%;
+  transform: translateY(0.8%);
 }
 
 h1 {
@@ -279,7 +280,7 @@ button:disabled {
   }
 
   .illustration div {
-    width: 50%;
+    width: 46%;
     position: static;
     transform: none;
   }
@@ -346,6 +347,39 @@ button:disabled {
 
   .illustration {
     margin-block: 0;
+  }
+}
+
+section:has(#logout:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  #subtitle {
+    max-width: 100%;
+    margin-bottom: 0;
+  }
+
+  .illustration {
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: 100vw;
+    height: clamp(144px, 25vw, 58svh);
+    align-items: center;
+    margin: 0;
+  }
+
+  .illustration div {
+    position: static;
+    width: 50%;
+    transform: none;
+    transform-origin: top left;
+  }
+
+  #logout,
+  #error {
+    order: 2;
   }
 }
 
