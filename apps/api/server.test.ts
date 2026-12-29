@@ -16,13 +16,13 @@ test("serves HTML and its assets with the correct content types and limits reque
       String(match.at(1)),
     );
     const assets = await Promise.all(
-      paths.map((path) => fetch(new URL(path, server.url), { signal })),
+      Array.from(new Set(paths), (path) => fetch(new URL(path, server.url), { signal })),
     );
     expect(
       assets
         .map((asset) => asset.headers.get("content-type")?.split(";").at(0))
         .sort((a, b) => String(a).localeCompare(String(b))),
-    ).toEqual(["image/svg+xml", "image/svg+xml", "image/svg+xml", "text/css", "text/javascript"]);
+    ).toEqual(["image/svg+xml", "image/svg+xml", "image/webp", "text/css", "text/javascript"]);
     const large = await fetch(new URL("/api/login", server.url), {
       method: "POST",
       body: "x".repeat(4097),

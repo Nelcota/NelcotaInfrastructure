@@ -2,17 +2,15 @@
 
 :root {
   --accent: #9ae2c3;
-  --title-size: clamp(2.5rem,4vw,3.25rem);
-}
-
-.frame {
-  min-height: 100svh;
-  display: grid;
-  grid-template-rows: auto 1fr;
+  --title-size: clamp(2rem, 4.8svh, 2.625rem);
 }
 
 .top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
   min-height: 80px;
+  padding-inline: clamp(20px, 4vw, 72px);
 }
 
 .brand,
@@ -53,20 +51,58 @@ span:has(svg),
 }
 
 main {
+  min-height: 100svh;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: center;
-  align-content: center;
-  padding: 24px var(--pad);
+  place-items: center;
+  padding-block: 72px;
+  background: var(--bg);
 }
 
 section {
-  grid-column: 1/7;
-  justify-self: center;
-  width: min(100%, 408px);
+  grid-column: 1 / -1;
+  position: relative;
+  width: min(100% - 2 * var(--pad), 400px);
+}
+
+.illustration {
+  position: absolute;
+  inset: 56% 0 auto;
+  top: anchor(--password-field center, 56%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.illustration div {
+  width: min(820px, (100vw - 100%) / 2);
+  overflow: clip;
+  position: absolute;
+  transform: translateY(-52%);
+}
+
+.illustration div:first-child {
+  right: 100%;
+}
+
+.illustration div:last-child {
+  left: 100%;
+}
+
+/* Each fingertip ends just short of the midpoint of the source engraving. */
+.illustration img {
+  display: block;
+  width: 202%;
+  height: auto;
+}
+
+.illustration div:last-child img {
+  transform: translateX(-50.5%);
 }
 
 h1 {
+  text-align: center;
   padding: 0;
 }
 
@@ -77,9 +113,20 @@ h1 {
 }
 
 #subtitle {
+  text-align: center;
   color: var(--soft);
-  margin: 12px 0 32px;
+  margin: 12px 0 28px;
   overflow-wrap: anywhere;
+}
+
+.main-button {
+  justify-content: center;
+  gap: 12px;
+}
+
+.main-button svg {
+  width: 20px;
+  height: 20px;
 }
 
 label {
@@ -105,6 +152,10 @@ label[for="password"] {
 .field:focus-within {
   border-color: var(--accent);
   outline: 1px solid var(--accent);
+}
+
+.field:has(#password) {
+  anchor-name: --password-field;
 }
 
 .field:has([aria-invalid="true"]) {
@@ -209,35 +260,58 @@ button:disabled {
   display: none;
 }
 
-.illustration {
-  grid-column: 7/-1;
-  pointer-events: none;
-}
-
-.illustration img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: max(480px, calc(100svh - 132px));
-  object-fit: contain;
-}
-
 @media (max-width: 900px) {
   main {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-block: 32px;
-  }
-
-  section {
-    grid-column: 1/-1;
-  }
-
-  .illustration {
-    display: none;
   }
 
   .top {
     min-height: 68px;
+  }
+}
+
+@media (max-width: 720px) {
+  .illustration {
+    position: relative;
+    inset: auto;
+    margin: 0 calc(-1 * var(--pad)) 8px;
+  }
+
+  .illustration div {
+    width: 50%;
+    position: static;
+    transform: none;
+  }
+
+  .illustration img {
+    mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent);
+  }
+}
+
+@media (max-height: 740px) {
+  main {
+    padding-block: 56px;
+  }
+
+  .top {
+    min-height: 56px;
+  }
+
+  .field {
+    height: 48px;
+  }
+
+  label[for="password"],
+  #alternative {
+    margin-top: 12px;
+  }
+
+  .remember {
+    margin-block: 4px 12px;
+  }
+
+  .main-button {
+    min-height: 48px;
   }
 }
 
@@ -255,12 +329,22 @@ button:disabled {
     margin-bottom: 24px;
   }
 
-  main {
-    padding-block: 24px;
-  }
-
   .security {
     gap: 4px;
+  }
+}
+
+@media (max-height: 740px) and (max-width: 720px) {
+  section:has(form:not([hidden])) #subtitle {
+    display: none;
+  }
+
+  form {
+    margin-top: 16px;
+  }
+
+  .illustration {
+    margin-block: 0;
   }
 }
 

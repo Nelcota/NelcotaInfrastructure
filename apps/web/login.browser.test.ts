@@ -6,6 +6,25 @@ import { startServer } from "../api/server";
 
 setDefaultTimeout(TEST_LIMIT_MS);
 
+function isLoginCentered(view: Bun.WebView) {
+  return read(
+    view,
+    `(() => {
+    const form = document.querySelector('form').getBoundingClientRect();
+    const content = document.querySelector('main section').getBoundingClientRect();
+    const center = document.documentElement.clientWidth / 2;
+
+    const hands = [...document.querySelectorAll('main img')];
+
+    return hands.length === 2 && hands.every(hand => hand.complete && hand.naturalWidth > 0) &&
+      Math.abs(content.top + content.height / 2 - innerHeight / 2) < 1 &&
+      Math.abs(content.left + content.width / 2 - center) < 1 &&
+      Math.abs(form.left + form.width / 2 - center) < 1 &&
+      document.querySelector('button[type="submit"]').getBoundingClientRect().bottom <= innerHeight;
+  })()`,
+  );
+}
+
 test("registers with Enter, restores the session, signs out and signs back in", async () => {
   using database = new Database(":memory:");
   const server = await startServer(database, crypto.randomUUID(), 0);
@@ -13,6 +32,16 @@ test("registers with Enter, restores the session, signs out and signs back in", 
     using page = await openPage(server.url.href);
     const { view } = page;
     await waitForText(view, "Criar conta");
+    expect(await isLoginCentered(view)).toBe("true");
+    await view.resize(820, 750);
+    expect(
+      await read(
+        view,
+        `document.querySelector("main img").getBoundingClientRect().top >=
+      document.querySelector("header span").getBoundingClientRect().bottom`,
+      ),
+    ).toBe("true");
+    expect(await isLoginCentered(view)).toBe("true");
     await view.click("#switch");
     await waitForText(view, "Crie sua conta");
     await view.click("#email");
@@ -45,6 +74,7 @@ test("shows field errors, moves focus and fits a narrow phone", async () => {
     using page = await openPage(server.url.href, PHONE);
     const { view } = page;
     await waitForText(view, "Criar conta");
+    expect(await isLoginCentered(view)).toBe("true");
     await view.click("#submit");
     await waitForText(view, "Informe seu e-mail.");
     expect(await read(view, "document.activeElement.id")).toBe("email");
