@@ -8,7 +8,17 @@ export const MAX_LOOSE_FILES = 10;
 export const MAX_FOLDER_DEPTH = 3;
 
 // Made by tools, so nobody organizes them by hand.
-const IGNORED_FOLDERS = new Set(["node_modules", "dist", "coverage", "target", "vendor"]);
+const IGNORED_FOLDERS = new Set([
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  "coverage",
+  "playwright-report",
+  "test-results",
+  "target",
+  "vendor",
+]);
 
 // A tool requires all the files in the same place.
 const FOLDERS_WITHOUT_LIMIT = new Set(["migrations"]);
