@@ -1,0 +1,400 @@
+@import "../../../design/base.css";
+
+:root {
+  --accent: #9ae2c3;
+  --title-size: clamp(2rem, 4.8svh, 2.625rem);
+}
+
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  min-height: 80px;
+  padding-inline: clamp(20px, 4vw, 72px);
+}
+
+.brand,
+.security,
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.brand img {
+  filter: invert(1);
+}
+
+.security {
+  gap: 8px;
+  color: var(--soft);
+  font-size: var(--tiny-size);
+}
+
+#reveal {
+  display: grid;
+  place-items: center;
+}
+
+.security svg,
+.field svg,
+.main-button svg {
+  flex-shrink: 0;
+  stroke-width: 1.65;
+  width: 20px;
+  height: 20px;
+}
+
+main {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  place-items: center;
+  padding-block: 72px;
+  overflow: clip;
+  background: var(--bg);
+}
+
+section {
+  grid-column: 1 / -1;
+  position: relative;
+  width: min(100% - 2 * var(--pad), 400px);
+}
+
+.illustration {
+  position: absolute;
+  inset: 56% 0 auto;
+  top: anchor(--access-field center, 56%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.illustration div {
+  width: calc((100vw - 100%) / 2);
+  overflow: clip;
+  position: absolute;
+  translate: 0 -52%;
+}
+
+.illustration div:first-child {
+  right: 100%;
+}
+
+.illustration div:last-child {
+  left: 100%;
+}
+
+/* The engraved fingertips sit eight pixels apart from the midpoint and six pixels apart vertically. */
+.illustration img {
+  display: block;
+  width: 201.7%;
+  height: auto;
+}
+
+.illustration div:last-child img {
+  margin-left: -101.7%;
+  transform: translateY(0.8%);
+}
+
+h1 {
+  text-align: center;
+  padding: 0;
+}
+
+#error:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: var(--radius-tag);
+}
+
+#subtitle {
+  text-align: center;
+  color: var(--soft);
+  margin: 12px 0 28px;
+  overflow-wrap: anywhere;
+}
+
+.main-button {
+  justify-content: center;
+  gap: 12px;
+}
+
+label {
+  display: block;
+  font-size: var(--small-size);
+  font-weight: 500;
+}
+
+#email-group + #password-group {
+  margin-top: 20px;
+}
+
+.field {
+  height: 56px;
+  padding-inline: 16px 4px;
+  margin-top: 8px;
+  background: var(--raised);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-field);
+  color: var(--soft);
+}
+
+.field:focus-within {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.field:has(#password),
+form:not(:has(#password-group)) .field:has(#email) {
+  anchor-name: --access-field;
+}
+
+.field:has([aria-invalid="true"]) {
+  border-color: var(--error);
+}
+
+.field input {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  height: 100%;
+}
+
+.field input:focus-visible {
+  outline: 2px solid transparent;
+}
+
+::placeholder {
+  color: var(--faint);
+}
+
+button:not(.main-button, .quiet-button) {
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-tag);
+}
+
+#forgot {
+  display: block;
+  margin: 4px 0 12px auto;
+  font-size: var(--small-size);
+}
+
+form:not(:has(#forgot)) #submit {
+  margin-top: 24px;
+}
+
+#alternative {
+  margin-top: 16px;
+  text-align: center;
+  color: var(--soft);
+  font-size: var(--small-size);
+}
+
+#forgot,
+#switch {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+#switch {
+  margin-left: 4px;
+}
+
+.main-button:enabled:hover {
+  filter: brightness(1.06);
+}
+
+#forgot:hover,
+#switch:hover {
+  text-decoration: underline;
+}
+
+#reveal:hover {
+  color: var(--text);
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+[role="alert"]:not(:empty),
+#hint {
+  margin-top: 8px;
+  font-size: var(--tiny-size);
+  color: var(--error);
+}
+
+#hint {
+  color: var(--soft);
+}
+
+#hint:has(+ :not(:empty)) {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .top {
+    min-height: 68px;
+  }
+}
+
+@media (max-width: 720px) {
+  .illustration {
+    position: relative;
+    inset: auto;
+    margin: 0 calc(-1 * var(--pad)) 8px;
+  }
+
+  .illustration div {
+    width: 46%;
+    position: static;
+    translate: none;
+  }
+
+  .illustration img {
+    mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent);
+  }
+}
+
+@media (max-height: 740px) {
+  main {
+    padding-block: 56px;
+  }
+
+  .top {
+    min-height: 56px;
+  }
+
+  .field {
+    height: 48px;
+  }
+
+  #email-group + #password-group,
+  #alternative {
+    margin-top: 12px;
+  }
+
+  #forgot {
+    margin-block: 0 8px;
+  }
+
+  .main-button {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand {
+    font-size: var(--large-size);
+    gap: 8px;
+  }
+
+  #alternative {
+    font-size: var(--tiny-size);
+  }
+
+  #subtitle {
+    margin-bottom: 24px;
+  }
+
+  .security {
+    gap: 4px;
+  }
+}
+
+@media (max-height: 740px) and (max-width: 720px) {
+  section:has(#email-group + #password-group) #subtitle {
+    display: none;
+  }
+
+  form {
+    margin-top: 16px;
+  }
+
+  .illustration {
+    margin-block: 0;
+  }
+}
+
+section:has(#logout) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  #subtitle {
+    max-width: 100%;
+    margin-bottom: 0;
+  }
+
+  .illustration {
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: 100vw;
+    height: clamp(144px, 25vw, 58svh);
+    align-items: center;
+    margin: 0;
+  }
+
+  .illustration div {
+    position: static;
+    width: 50%;
+    translate: none;
+  }
+
+  #logout,
+  #error {
+    order: 2;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 calc(-1 * var(--lift));
+  }
+  to {
+    translate: 0 var(--lift);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  section:has(form) .illustration img {
+    --lift: clamp(3px, 0.4vw, 7px);
+    animation: drift 3.2s ease-in-out -0.8s infinite alternate;
+  }
+
+  section:has(form) .illustration div:last-child img {
+    animation-delay: -3.2s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-button,
+  .quiet-button {
+    transition: none;
+  }
+}
