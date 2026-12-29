@@ -43,6 +43,12 @@ describe("saved state", () => {
     expect(parseSavedState(JSON.stringify(valid))).toEqual(valid);
   });
 
+  test("accepts the last date that exists", () => {
+    const history = [{ ...entry(0), finishedAtMs: 8.64e15 }];
+
+    expect(parseSavedState(JSON.stringify({ ...valid, history }))?.history).toEqual(history);
+  });
+
   test.each([
     ["nothing was saved", null],
     ["the text is not JSON", "{"],
@@ -55,6 +61,10 @@ describe("saved state", () => {
     [
       "a date is negative",
       JSON.stringify({ ...valid, history: [{ ...entry(0), finishedAtMs: -1 }] }),
+    ],
+    [
+      "a date is after the last one that exists",
+      JSON.stringify({ ...valid, history: [{ ...entry(0), finishedAtMs: 8.64e15 + 1 }] }),
     ],
     [
       "the history is too long",

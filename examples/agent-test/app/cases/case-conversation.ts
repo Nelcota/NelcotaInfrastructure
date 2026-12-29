@@ -44,6 +44,7 @@ export function createCaseConversation(
 
   const messages = box("ol", "messages");
   const runButton = button("quiet-button", onRunPress, "Testar de novo");
+  runButton.id = "run-case";
   const emptyText = box(
     "p",
     "no-conversation",

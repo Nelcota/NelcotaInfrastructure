@@ -12,7 +12,7 @@ import { createRulesPage } from "./pages/rules-page";
 import { createSettingsPage } from "./pages/settings-page";
 import { parseFilter } from "./state/app-state";
 import { CATALOG, findCatalogCase } from "./state/catalog";
-import { countToResolve, getSituation, hasLargeText, subscribe } from "./state/store";
+import { countToResolve, getHistory, getSituation, hasLargeText, subscribe } from "./state/store";
 
 interface Route {
   section: SectionId | null;
@@ -28,6 +28,7 @@ const readiness = getElement("readiness", HTMLElement);
 
 let route: Route | null = null;
 let wasRunning = false;
+let newestBeforeRun = getHistory()[0];
 
 function createNotFoundPage(): Page {
   return {
@@ -121,11 +122,16 @@ function announceEnd(): void {
   const isRunning = CATALOG.some((item) => getSituation(item) === "running");
 
   if (wasRunning && !isRunning) {
-    status.textContent = `Teste terminado. Casos para resolver: ${countToResolve()}.`;
+    // A test that was stopped leaves no entry in the history.
+    status.textContent =
+      getHistory()[0] === newestBeforeRun
+        ? "Teste parado."
+        : `Teste terminado. Casos para resolver: ${countToResolve()}.`;
   }
 
   if (!wasRunning && isRunning) {
     status.textContent = "Teste rodando.";
+    newestBeforeRun = getHistory()[0];
   }
 
   wasRunning = isRunning;
