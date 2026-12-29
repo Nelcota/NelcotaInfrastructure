@@ -7,6 +7,7 @@ const MAX_REPORT_CHARS = 6000;
 
 interface VerifyResult {
   passed: boolean;
+  timedOut: boolean;
   report: string;
 }
 
@@ -36,9 +37,13 @@ export function answerFor(result: VerifyResult, sentBack: boolean): StopAnswer |
     };
   }
 
+  const request = result.timedOut
+    ? `\`bun run verify\` did not finish in ${VERIFY_TIMEOUT_MS / 1000} seconds, so nothing is proved. Run its parts separately, find the slow one and tell the user.`
+    : "`bun run verify` failed. Fix the code, not the rules or the tests. If the failure is not yours to fix, tell the user what fails and why.";
+
   return {
     decision: "block",
-    reason: `\`bun run verify\` failed. Fix the code, not the rules or the tests. If the failure is not yours to fix, tell the user what fails and why.\n\n${result.report.slice(-MAX_REPORT_CHARS)}`,
+    reason: `${request}\n\n${result.report.slice(-MAX_REPORT_CHARS)}`,
   };
 }
 
@@ -55,7 +60,11 @@ async function runVerify(): Promise<VerifyResult> {
     verify.exited,
   ]);
 
-  return { passed: exitCode === 0, report: `${output}\n${problems}`.trim() };
+  return {
+    passed: exitCode === 0,
+    timedOut: verify.signalCode !== null,
+    report: `${output}\n${problems}`.trim(),
+  };
 }
 
 if (import.meta.main) {

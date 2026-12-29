@@ -186,6 +186,15 @@ describe.concurrent("update", () => {
     expect(existsSync(join(project, "design"))).toBe(false);
   });
 
+  test("leaves nothing to commit when only the examples changed", async () => {
+    const { kit, project } = await copyOf("updated");
+
+    await commit(kit, { "examples/screen.html": "<p>Other</p>\n" });
+
+    expect(describeReport(await updateProject(kit, project))).toBe("O projeto já está em dia.");
+    expect(await runGit(project, ["status", "--porcelain"])).toBe("");
+  });
+
   test("does nothing the second time", async () => {
     const { kit, project } = await copyOf("updated");
 

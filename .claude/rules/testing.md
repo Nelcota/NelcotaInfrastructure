@@ -46,7 +46,7 @@ Choose the fastest test that would fail if that part broke. Many tests of rules,
 
 ## Screens
 
-Use `Bun.WebView`, which comes with Bun and opens the Edge or Chrome already installed. It is experimental: read its page in the documentation of the installed version. When the project needs Firefox, Safari on Windows or a recording of each step, suggest Playwright. The model is `examples/agent-test/app/app.browser.test.ts`.
+Use `Bun.WebView`, which comes with Bun and opens the Edge or Chrome already installed. It is experimental: read its page in the documentation of the installed version. When the project needs Firefox, Safari on Windows or a recording of each step, suggest Playwright. The model is `examples/agent-test/app/app.browser.test.ts`, in the repository of the rules. A project that copied only the rules does not have it.
 
 - Cover the main path, an empty or error state, the keyboard and a phone 320px wide.
 - Find things as a person does: text, label, address, keyboard. Without any of these, use an `id`, never a style class.

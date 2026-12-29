@@ -32,4 +32,28 @@ export const testingCases: Record<string, LintCase> = {
     right:
       'import { expect, test } from "bun:test";\n\ntest("adds", () => {\n  expect(1 + 1).toBe(2);\n});\n',
   },
+  "only one test runs": {
+    rule: "bun:test/no-focused-tests",
+    file: "case.test.ts",
+    wrong:
+      'import { expect, test } from "bun:test";\n\ntest.only("adds", () => {\n  expect(1 + 1).toBe(2);\n});\n',
+    right:
+      'import { expect, test } from "bun:test";\n\ntest("adds", () => {\n  expect(1 + 1).toBe(2);\n});\n',
+  },
+  "test inside a comment": {
+    rule: "bun:test/no-commented-out-tests",
+    file: "case.test.ts",
+    wrong:
+      'import { expect, test } from "bun:test";\n\n// test("adds", () => {\n//   expect(1 + 1).toBe(2);\n// });\ntest("adds", () => {\n  expect(1 + 1).toBe(2);\n});\n',
+    right:
+      'import { expect, test } from "bun:test";\n\ntest("adds", () => {\n  expect(1 + 1).toBe(2);\n});\n',
+  },
+  "test that may check nothing": {
+    rule: "bun:test/no-conditional-in-test",
+    file: "case.test.ts",
+    wrong:
+      'import { expect, test } from "bun:test";\n\ntest("adds", () => {\n  if (Date.now() > 1) {\n    expect(1 + 1).toBe(2);\n  }\n});\n',
+    right:
+      'import { expect, test } from "bun:test";\n\ntest("adds", () => {\n  expect(1 + 1).toBe(2);\n});\n',
+  },
 };

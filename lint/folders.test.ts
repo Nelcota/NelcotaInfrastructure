@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { findFolderProblems, listProject, MAX_FOLDER_DEPTH, MAX_LOOSE_FILES } from "./folders";
 
@@ -82,6 +85,22 @@ describe("folders", () => {
 
     expect(paths).toContain("lint/folders.ts");
     expect(paths.filter((path) => path.startsWith("node_modules"))).toEqual([]);
+  });
+
+  test("the list of the project leaves out what a build creates", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "folders-"));
+
+    try {
+      await Promise.all(
+        ["src/price.ts", "build/a_B.js", "out/a.js", "test-results/a.png"].map(async (file) =>
+          Bun.write(join(folder, file), ""),
+        ),
+      );
+
+      expect(await listProject(folder)).toEqual(["src/", "src/price.ts"]);
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
   });
 
   test("an empty project has no problem", () => {

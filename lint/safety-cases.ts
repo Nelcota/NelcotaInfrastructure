@@ -122,4 +122,64 @@ export const safetyCases: Record<string, LintCase> = {
     right:
       'export const report = (userId: string) => {\n  console.error("Login failed", userId);\n};\n',
   },
+  "text run as code": {
+    rule: "no-eval",
+    wrong: "export const run = (text: string): unknown => eval(text);\n",
+    right: "export const run = (text: string): unknown => JSON.parse(text);\n",
+  },
+  "function made from text": {
+    rule: "no-new-func",
+    wrong: "export const run = (text: string) => new Function(text);\n",
+    right: "export const run = (text: string): unknown => JSON.parse(text);\n",
+  },
+  "text run later as code": {
+    rule: "@typescript-eslint/no-implied-eval",
+    wrong: 'setTimeout("run()", 100);\n',
+    right: 'setTimeout(() => console.warn("late"), 100);\n',
+  },
+  "code inside an address": {
+    rule: "no-script-url",
+    wrong: 'export const address = "javascript:void(0)";\n',
+    right: 'export const address = "https://example.com";\n',
+  },
+  "window.fetch without options": {
+    rule: "no-restricted-syntax",
+    wrong: 'export const load = () => window.fetch("https://example.com");\n',
+    right:
+      'export const load = () => window.fetch("https://example.com", { signal: AbortSignal.timeout(5000) });\n',
+  },
+  "globalThis.fetch without timeout": {
+    rule: "no-restricted-syntax",
+    wrong:
+      'export const load = () => globalThis.fetch("https://example.com", { method: "POST" });\n',
+    right:
+      'export const load = () => globalThis.fetch("https://example.com", { signal: AbortSignal.timeout(5000) });\n',
+  },
+  "session token in window.localStorage": {
+    rule: "no-restricted-syntax",
+    wrong: 'export const keep = (value: string) => window.localStorage.setItem("token", value);\n',
+    right: 'export const keep = (value: string) => window.localStorage.setItem("theme", value);\n',
+  },
+  "session token written as a field": {
+    rule: "no-restricted-syntax",
+    wrong: 'export function keep(value: string) {\n  localStorage["token"] = value;\n}\n',
+    right: 'export function keep(value: string) {\n  localStorage["theme"] = value;\n}\n',
+  },
+  "site that only starts with localhost": {
+    rule: "no-restricted-syntax",
+    wrong: 'export const api = "http://localhost.example.com";\n',
+    right:
+      'export const api = ["http://localhost", "http://127.0.0.1:3000", "http://localhost/orders"];\n',
+  },
+  "site that only starts with localhost in a template": {
+    rule: "no-restricted-syntax",
+    wrong: "export const api = (id: string) => `http://localhost.example.com/${id}`;\n",
+    right: "export const api = (port: string) => `http://localhost:${port}`;\n",
+  },
+  "html written with brackets": {
+    rule: "no-restricted-syntax",
+    wrong:
+      'export function show(box: HTMLElement, text: string) {\n  box["innerHTML"] = text;\n}\n',
+    right: "export function show(box: HTMLElement, text: string) {\n  box.textContent = text;\n}\n",
+  },
 };

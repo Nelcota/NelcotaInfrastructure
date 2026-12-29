@@ -160,7 +160,7 @@ A single task, such as booking a ferry, can be one page. When the person comes b
 - Touch targets of at least 44px, visible keyboard focus and no information given by color alone.
 - An error says what happened and how to fix it, next to the field.
 - Design the empty, loading, error and success states with the same care as the main one.
-- It works from 360px wide to a large monitor, with long names and translated text.
+- It works from 320px wide to a large monitor, with long names and translated text.
 
 ## Before delivering
 

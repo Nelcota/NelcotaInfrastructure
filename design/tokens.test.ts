@@ -17,11 +17,23 @@ const CHANNEL_WEIGHTS = [0.2126, 0.7152, 0.0722];
 
 type Tokens = Map<string, string>;
 
+const COLOR_CODE = /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(/i;
+const HOLDS_COLOR = /color|background|border|outline|fill|stroke|shadow/;
+
+function hasNamedColor(value: string): boolean {
+  const words = value.replaceAll(/url\([^)]*\)/g, "").match(/(?<![\w-])[a-z]+(?![\w-])/gi) ?? [];
+
+  return words.some((word) => word !== "transparent" && Bun.color(word, "hex") !== null);
+}
+
 // A token gives the color its name, and a mask uses black only as "show this part".
 function looseColorsOf(declarations: Declaration[]): string[] {
   return declarations
     .filter(({ name }) => !name.startsWith("--") && !name.startsWith("mask"))
-    .filter(({ value }) => /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(/i.test(value))
+    .filter(
+      ({ name, value }) =>
+        COLOR_CODE.test(value) || (HOLDS_COLOR.test(name) && hasNamedColor(value)),
+    )
     .map(({ file, name, value }) => `${file}: ${name}: ${value}`);
 }
 
@@ -153,17 +165,25 @@ describe("contrast", () => {
 });
 
 describe("loose colors", () => {
-  test.each(["#fff", "#1D1D22", "1px solid rgb(0 0 0 / 0.5)", "oklch(0.7 0.1 200)"])(
-    "finds %s",
-    (value) => {
-      expect(looseColorsOf([{ file: "a.css", name: "color", value }])).toHaveLength(1);
-    },
-  );
+  test.each([
+    "#fff",
+    "#1D1D22",
+    "1px solid rgb(0 0 0 / 0.5)",
+    "oklch(0.7 0.1 200)",
+    "white",
+    "1px solid Black",
+  ])("finds %s", (value) => {
+    expect(looseColorsOf([{ file: "a.css", name: "color", value }])).toHaveLength(1);
+  });
 
   test.each([
     { name: "color", value: "var(--text)" },
     { name: "--text", value: "#fff" },
     { name: "mask", value: "linear-gradient(#0000, #000)" },
+    { name: "border", value: "1px solid transparent" },
+    { name: "fill", value: "currentcolor" },
+    { name: "background", value: "url(red.svg) no-repeat" },
+    { name: "grid-area", value: "red" },
   ])("accepts $name: $value", (declaration) => {
     expect(looseColorsOf([{ file: "a.css", ...declaration }])).toEqual([]);
   });

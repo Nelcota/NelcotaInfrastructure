@@ -227,9 +227,48 @@ export const codeCases: Record<string, LintCase> = {
     ).join(""),
   },
   "class that only holds functions": {
-    rule: "no-extraneous-class",
+    rule: "@typescript-eslint/no-extraneous-class",
     wrong:
       "export class Money {\n  static double(cents: number) {\n    return cents * 2;\n  }\n}\n",
     right: "export const double = (cents: number) => cents * 2;\n",
+  },
+  "return that does nothing": {
+    rule: "no-useless-return",
+    wrong: "export function run(save: () => void) {\n  save();\n\n  return;\n}\n",
+    right: "export function run(save: () => void) {\n  save();\n}\n",
+  },
+  "let that never changes": {
+    rule: "prefer-const",
+    wrong: "export function total() {\n  let sum = 1;\n\n  return sum;\n}\n",
+    right: "export function total() {\n  const sum = 1;\n\n  return sum;\n}\n",
+  },
+  "parameter that changes": {
+    rule: "no-param-reassign",
+    wrong: "export function next(count: number) {\n  count += 1;\n\n  return count;\n}\n",
+    right: "export function next(count: number) {\n  return count + 1;\n}\n",
+  },
+  "debug log left behind": {
+    rule: "no-console",
+    wrong: "export function run(count: number) {\n  console.log(count);\n}\n",
+    right: "export function run(count: number) {\n  console.warn(count);\n}\n",
+  },
+  "async function inside new Promise": {
+    rule: "no-async-promise-executor",
+    wrong:
+      "export const run = (save: () => Promise<void>) =>\n  new Promise<void>(async (resolve) => {\n    await save();\n    resolve();\n  });\n",
+    right: "export const run = async (save: () => Promise<void>) => {\n  await save();\n};\n",
+  },
+  "timeout made by hand": {
+    rule: "bun/prefer-timeout-signal",
+    wrong:
+      'export function load() {\n  const controller = new AbortController();\n  setTimeout(() => controller.abort(), 5000);\n\n  return fetch("https://example.com", { signal: controller.signal });\n}\n',
+    right:
+      'export const load = () => fetch("https://example.com", { signal: AbortSignal.timeout(5000) });\n',
+  },
+  "every rule turned off at once": {
+    rule: "unicorn/no-abusive-eslint-disable",
+    wrong: "// eslint-disable-next-line -- the command prints its version\nconsole.log(1);\n",
+    right:
+      "// eslint-disable-next-line no-console -- the command prints its version\nconsole.log(1);\n",
   },
 };
