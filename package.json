@@ -6,11 +6,14 @@
   "scripts": {
     "dev": "bun --port=4173 ./examples/ferry-booking/isometric.html ./examples/agent-test/recording/agent-test.html ./examples/agent-test/conversation/conversation.html ./examples/agent-test/app/app.html",
     "fix": "bun fmt && bun lint --fix",
+    "login": "bun apps/api/main.ts",
     "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun test --path-ignore-patterns '**/*.browser.test.*'",
     "verify:browser": "bun test --pass-with-no-tests .browser.test."
   },
   "dependencies": {
-    "lucide": "1.96.0"
+    "better-auth": "1.7.32",
+    "lucide": "1.96.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "6.1.1",

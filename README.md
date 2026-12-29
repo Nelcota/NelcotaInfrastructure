@@ -26,12 +26,23 @@ It needs [Bun](https://bun.com) 1.5 or later.
 ```sh
 bun install             # once
 bun run dev             # opens the examples at http://localhost:4173
+bun run login           # starts the account application at http://localhost:4174
 bun run fix             # formats and fixes what it can
 bun run verify          # format, linter, types and fast tests
 bun run verify:browser  # tests of the screens, in the installed Edge or Chrome
 ```
 
 The examples are at `/agent-test/app/app`, `/agent-test/conversation/conversation`, `/agent-test/recording/agent-test` and `/ferry-booking/isometric`.
+
+## Email and password login
+
+Run `bun run login` and open [the login page](http://localhost:4174). Choose **Criar conta** and enter an email and a password of 15 to 128 characters. Registration starts a session immediately. There is no second factor or email verification. Treat the email as a login identifier only. Anyone can register an unused address, so it cannot prove ownership or justify access to other records.
+
+Better Auth creates the SQLite schema on first use in `.nelcota.sqlite`. Each account stores an Argon2id password hash. **Manter conectado** allows a persistent session cookie. Without a configured secret, restarting the development server invalidates sessions but preserves accounts. Sign out with **Sair da conta**.
+
+For a persistent installation, use a private environment file based on `.env.example`. Set `NODE_ENV=production`, `BETTER_AUTH_URL` to the public HTTPS origin without a trailing slash, and `BETTER_AUTH_SECRET` to a stable random secret of 32 to 256 characters. Serve the loopback listener through a local HTTPS reverse proxy. The listener uses the socket address for rate limits, so clients behind the same proxy share five attempts per minute per login or registration route. The server ignores forwarded IP headers. Keep the database on persistent storage and restrict access to it.
+
+`bun run verify` tests validation, routes, cookies, throttling and the HTTP server against isolated in-memory databases. `bun run verify:browser` covers keyboard sign-in, registration, session restoration, sign-out and a 320px viewport.
 
 ## Use it in a new project
 
@@ -46,7 +57,7 @@ bun kit/update-project.ts $project
 
 Then, in the new project:
 
-1. In `package.json`, change `name` and `dev`, and remove `lucide` if there are no icons.
+1. In `package.json`, change `name` and `dev`, remove the repository-only `login` script and remove unused dependencies (`better-auth`, `zod` and `lucide`).
 2. Delete `design/` if the project has no screen or already has a design system.
 3. Run `bun install` and `bun run verify`. It must pass before the first commit.
 

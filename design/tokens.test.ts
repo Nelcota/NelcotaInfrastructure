@@ -97,6 +97,7 @@ function tokensFrom(...files: string[]): Tokens {
 }
 
 const HOUSE = tokensFrom("design/tokens.css");
+const LOGIN = tokensFrom("design/tokens.css", "apps/web/login.css");
 const SYSTEM = tokensFrom("design/tokens.css", "design/system-colors.css");
 
 describe("tokens", () => {
@@ -127,6 +128,8 @@ describe("contrast", () => {
       { screen: "house", tokens: HOUSE, text, surface: "--bg" },
       { screen: "house", tokens: HOUSE, text, surface: "--raised" },
     ]),
+    { screen: "login", tokens: LOGIN, text: "--accent", surface: "--bg" },
+    { screen: "login", tokens: LOGIN, text: "--accent", surface: "--raised" },
     ...SYSTEM_TEXTS.flatMap((text) => [
       { screen: "system", tokens: SYSTEM, text, surface: "--bg" },
       { screen: "system", tokens: SYSTEM, text, surface: "--sidebar-bg" },

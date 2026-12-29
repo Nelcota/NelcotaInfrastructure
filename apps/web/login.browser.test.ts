@@ -1,0 +1,62 @@
+import { Database } from "bun:sqlite";
+import { expect, setDefaultTimeout, test } from "bun:test";
+
+import { openPage, PHONE, read, TEST_LIMIT_MS, waitForText } from "../../examples/browser";
+import { startServer } from "../api/server";
+
+setDefaultTimeout(TEST_LIMIT_MS);
+
+test("registers with Enter, restores the session, signs out and signs back in", async () => {
+  using database = new Database(":memory:");
+  const server = await startServer(database, crypto.randomUUID(), 0);
+  try {
+    using page = await openPage(server.url.href);
+    const { view } = page;
+    await waitForText(view, "Criar conta");
+    await view.click("#switch");
+    await waitForText(view, "Crie sua conta");
+    await view.click("#email");
+    await view.type("reader@example.test");
+    await view.press("Tab");
+    await view.type("a sample passphrase");
+    await view.press("Enter");
+    await waitForText(view, "reader@example.test");
+    await view.reload();
+    await waitForText(view, "reader@example.test");
+    await view.click("#logout");
+    await waitForText(view, "Criar conta");
+    await view.click("#email");
+    await view.type("reader@example.test");
+    await view.press("Tab");
+    await view.type("a sample passphrase");
+    await view.press("Enter");
+    await waitForText(view, "reader@example.test");
+    expect(await read(view, "document.cookie")).toBe("");
+    expect(page.errors).toEqual([]);
+  } finally {
+    await server.stop(true);
+  }
+});
+
+test("shows field errors, moves focus and fits a narrow phone", async () => {
+  using database = new Database(":memory:");
+  const server = await startServer(database, crypto.randomUUID(), 0);
+  try {
+    using page = await openPage(server.url.href, PHONE);
+    const { view } = page;
+    await waitForText(view, "Criar conta");
+    await view.click("#submit");
+    await waitForText(view, "Informe seu e-mail.");
+    expect(await read(view, "document.activeElement.id")).toBe("email");
+    expect(await read(view, "innerWidth")).toBe(String(PHONE.width));
+    expect(
+      await read(
+        view,
+        `[...document.querySelectorAll("header *,form *")].some(element=>element.getBoundingClientRect().right>innerWidth)`,
+      ),
+    ).toBe("false");
+    expect(page.errors).toEqual([]);
+  } finally {
+    await server.stop(true);
+  }
+});
