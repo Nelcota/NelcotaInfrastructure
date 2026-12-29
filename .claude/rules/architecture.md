@@ -76,7 +76,7 @@ packages/
 - With more than 10 loose files, divide the folder by subject. Tests do not count. This does not apply to a folder that a tool requires, such as `migrations/`.
 - Go at most 3 folders deep inside a feature.
 - What only one feature uses stays inside it, style included. Move it up when a second one needs it, to the closest folder that holds both.
-- The test sits beside the file it tests: `price.ts` and `price.test.ts`. Tests that cross several features go in `tests/`, at the root.
+- The test sits beside the file it tests: `price.ts` and `price.test.ts`. A test that opens a browser ends in `.browser.test.ts`. Tests that cross several features go in `tests/`, at the root.
 - Name folders in lowercase, with hyphens, after the subject. Follow the language or the framework when it asks for something else, such as `order_items` in Rust or `[id]` in a route. The name must say what is inside without opening it.
 - The root holds only configuration, documentation and the main folders.
 - When you move files, update every import, script, configuration and document that names the old path, and leave no empty folder behind.

@@ -23,10 +23,11 @@ The rules have two layers: the text guides the writing, and the checks block wha
 It needs [Bun](https://bun.com) 1.5 or later.
 
 ```sh
-bun install       # once
-bun run dev       # opens the examples at http://localhost:4173
-bun run fix       # formats and fixes what it can
-bun run verify    # format, linter, types and tests
+bun install             # once
+bun run dev             # opens the examples at http://localhost:4173
+bun run fix             # formats and fixes what it can
+bun run verify          # format, linter, types and fast tests
+bun run verify:browser  # tests of the screens, in the installed Edge or Chrome
 ```
 
 The examples are at `/agent-test/app/app`, `/agent-test/conversation/conversation`, `/agent-test/recording/agent-test` and `/ferry-booking/isometric`.
@@ -52,7 +53,7 @@ Then, in the new project:
 
 Do not overwrite its files. Copy `CLAUDE.md`, `.claude/`, `lint/` and `hooks/`, and join the rest by hand:
 
-- **`package.json`:** add the `fix` and `verify` scripts and the development packages.
+- **`package.json`:** add the `fix`, `verify` and `verify:browser` scripts and the development packages.
 - **`bunfig.toml`:** start with a few rules and turn on the others little by little. All at once, old code gives hundreds of errors.
 - **`lint/folders.ts`:** put the folders that the framework requires in the lists at the top.
 - **Without Bun:** make `hooks/verify-on-stop.ts` run the project's own check.

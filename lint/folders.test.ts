@@ -67,6 +67,7 @@ const ACCEPTED: Record<string, string[]> = {
   "a snake_case module": ["src/order_items/price.rs"],
   "a folder that only holds folders": ["src/", "src/orders/", "src/orders/price.ts"],
   "a test beside its file": ["src/price.ts", "src/price.test.ts"],
+  "a browser test beside its screen": ["src/orders-page.tsx", "src/orders-page.browser.test.tsx"],
   "a test that crosses features": ["tests/checkout.test.ts"],
   "configuration in the root": ["package.json", "vite.config.ts", "README.md"],
 };
