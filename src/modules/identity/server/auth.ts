@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 
 import * as z from "zod/mini";
 
-import { account, credentials, passwordReset } from "../../../packages/contracts/account";
+import { account, credentials, passwordReset } from "../contracts";
 import { provider, type Settings } from "./provider";
 
 const endpoints = new Map([

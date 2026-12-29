@@ -1,11 +1,11 @@
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
 
-import { startServer } from "./server";
+import { startServer } from "./http";
 
 test("routes API requests through Start without trusting a foreign origin", async () => {
   using database = new Database(":memory:");
-  const server = await startServer(database, crypto.randomUUID(), 0);
+  const server = await startServer(database, 0, { identity: { secret: crypto.randomUUID() } });
   const signal = AbortSignal.timeout(4000);
   try {
     const health = await fetch(new URL("/health", server.url), { signal });
@@ -24,7 +24,14 @@ test("routes API requests through Start without trusting a foreign origin", asyn
     });
     expect(denied.status).toBe(403);
     expect(denied.headers.has("set-cookie")).toBe(false);
-    expect(database.query("SELECT count(*) AS total FROM user").get()).toEqual({ total: 0 });
+    const created = await fetch(new URL("/api/register", server.url), {
+      method: "POST",
+      headers: { origin: server.url.origin, "content-type": "application/json" },
+      body: JSON.stringify({ email: "reader@example.test", password: "a sample passphrase" }),
+      signal,
+    });
+    expect(created.status).toBe(200);
+    expect(await created.json()).toEqual({ email: "reader@example.test" });
   } finally {
     await server.stop(true);
   }
@@ -32,7 +39,7 @@ test("routes API requests through Start without trusting a foreign origin", asyn
 
 test("serves HTML and its assets with the correct content types and limits request size", async () => {
   using database = new Database(":memory:");
-  const server = await startServer(database, crypto.randomUUID(), 0);
+  const server = await startServer(database, 0, { identity: { secret: crypto.randomUUID() } });
   const signal = AbortSignal.timeout(4000);
   try {
     const page = await fetch(server.url, { signal });

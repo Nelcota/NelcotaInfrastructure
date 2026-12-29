@@ -3,13 +3,7 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useAnimate, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-import {
-  email,
-  MAX_EMAIL,
-  MAX_PASSWORD,
-  MIN_PASSWORD,
-  password,
-} from "../../packages/contracts/account";
+import { email, MAX_EMAIL, MAX_PASSWORD, MIN_PASSWORD, password } from "../contracts";
 import { type Access, type Screen, submitAccess } from "./account";
 
 const lengthHint = `Use de ${MIN_PASSWORD} a ${MAX_PASSWORD} caracteres.`;

@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import * as z from "zod";
 
-import { email, RESET_MINUTES } from "../../../packages/contracts/account";
+import { email, RESET_MINUTES } from "../contracts";
 
 const subject = "Redefina sua senha da Nelcota";
 const expires = `O link é válido por ${RESET_MINUTES} minutos e só pode ser usado uma vez.`;

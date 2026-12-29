@@ -97,7 +97,7 @@ function tokensFrom(...files: string[]): Tokens {
 }
 
 const HOUSE = tokensFrom("design/tokens.css");
-const LOGIN = tokensFrom("design/tokens.css", "apps/web/login.css");
+const LOGIN = tokensFrom("design/tokens.css", "src/modules/identity/styles.css");
 const SYSTEM = tokensFrom("design/tokens.css", "design/system-colors.css");
 
 describe("tokens", () => {

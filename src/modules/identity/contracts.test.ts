@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { email, password } from "./account";
+import { email, password } from "./contracts";
 
 test.each([
   { length: 14, valid: false },

@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [
     tanstackStart({
-      srcDirectory: "apps/web",
+      srcDirectory: "src/app",
       router: { generatedRouteTree: "../../.tanstack/routeTree.gen.ts" },
     }),
     react(),

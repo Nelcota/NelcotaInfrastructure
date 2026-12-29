@@ -8,7 +8,7 @@
     "dev": "bun --port=4173 ./examples/ferry-booking/isometric.html ./examples/agent-test/recording/agent-test.html ./examples/agent-test/conversation/conversation.html ./examples/agent-test/app/app.html",
     "fix": "bun fmt && bun lint --fix",
     "login": "bun run build && bun run start",
-    "start": "bun apps/api/main.ts",
+    "start": "bun src/app/main.ts",
     "verify": "bun run build && bun fmt --check && bun lint --max-warnings 0 && bun check && bun test --path-ignore-patterns '**/*.browser.test.*'",
     "verify:browser": "bun run build && bun test --pass-with-no-tests .browser.test."
   },

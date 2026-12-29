@@ -3,12 +3,7 @@ import type { Database } from "bun:sqlite";
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 
-import {
-  MAX_PASSWORD,
-  MIN_PASSWORD,
-  RESET_MINUTES,
-  resetToken,
-} from "../../../packages/contracts/account";
+import { MAX_PASSWORD, MIN_PASSWORD, RESET_MINUTES, resetToken } from "../contracts";
 
 export interface Settings {
   origin: string;

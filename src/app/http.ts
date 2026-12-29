@@ -2,8 +2,7 @@ import type { Database } from "bun:sqlite";
 import { join } from "node:path";
 
 import start from "../../dist/server/server.js";
-import { createAuthHandler } from "./auth/auth";
-import type { Settings } from "./auth/provider";
+import { createIdentity, type IdentityOptions } from "../modules/identity/index.server";
 
 const MAX_BODY_BYTES = 4096;
 const policy = [
@@ -35,9 +34,8 @@ function assets() {
 
 export async function startServer(
   database: Database,
-  secret: string,
   port: number,
-  options: Partial<Pick<Settings, "origin" | "sendReset">> = {},
+  options: { origin?: string; identity: IdentityOptions },
 ) {
   const server = Bun.serve({
     hostname: "127.0.0.1",
@@ -51,10 +49,10 @@ export async function startServer(
         return new Response(null, { status: 403 });
       }
 
-      const handle = await ready;
+      const identity = await ready;
       const nonce = crypto.randomUUID();
       const response = await start.fetch(request, {
-        context: { nonce, authenticate: (incoming) => handle(incoming, address) },
+        context: { nonce, identity, address },
       });
 
       response.headers.set(
@@ -71,7 +69,7 @@ export async function startServer(
   });
 
   const origin = options.origin ?? server.url.origin;
-  const ready = createAuthHandler(database, { ...options, origin, secret });
+  const ready = createIdentity(database, origin, options.identity);
   try {
     await ready;
 

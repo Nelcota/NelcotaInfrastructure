@@ -2,7 +2,7 @@ import { LogOut, ShieldCheck } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
-import { RESET_MINUTES, resetToken } from "../../packages/contracts/account";
+import { RESET_MINUTES, resetToken } from "../contracts";
 import { AccessForm } from "./access-form";
 import { type Screen, session, signOut } from "./account";
 import hands from "./creation.webp";

@@ -36,9 +36,17 @@ bun run verify:browser  # tests of the screens, in the installed Edge or Chrome
 
 The examples are at `/agent-test/app/app`, `/agent-test/conversation/conversation`, `/agent-test/recording/agent-test` and `/ferry-booking/isometric`.
 
-## Email and password login
+## Modular monolith
 
-The account application uses TanStack Start with React. Vite builds the client and server from `apps/web`. TanStack Router generates the route tree under `.tanstack/`. Run `bun run build` after a fresh checkout before using the type checker or running individual server tests. Bun serves the built assets and passes each request to Start with a request-scoped authentication handler. TanStack Form validates the fields using the shared Zod contracts. Motion animates the hands when sign-in succeeds.
+One Bun process serves the TanStack Start application, browser assets and API on the same origin. Deploy them together. Run `bun run build` after a fresh checkout to generate the route tree in `.tanstack/` and the bundles in `dist/` before running the type checker or individual HTTP tests.
+
+- `src/app` owns startup, the database connection, HTTP transport, the page shell and routing. It initializes each module once and supplies it to the routes through the request context.
+- `src/modules/identity` owns login, registration, sessions, recovery, email delivery and the SQLite tables managed by Better Auth. Its UI uses TanStack Form and Motion. Its private Zod contracts validate data in both the browser and the server.
+- `tests` exercises the assembled application and checks runtime imports between modules. Unit tests live next to their subjects.
+
+Add each business capability under `src/modules/<name>`. Expose only its public UI in `index.ts`, server operations in `index.server.ts` and page styles in `styles.css` when needed. Call other modules through their public operations in the same process. Keep data access, providers and validation details private. Modules must not import the application or read another module's tables.
+
+## Email and password login
 
 Run `bun run login` and open [the login page](http://localhost:4174). Choose **Criar conta** and enter an email and a password of 15 to 128 characters. Registration starts a session immediately. There is no second factor or email verification. Treat the email as a login identifier only. Anyone can register an unused address, so it cannot prove ownership or justify access to other records.
 

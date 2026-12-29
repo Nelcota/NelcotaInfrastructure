@@ -2,6 +2,7 @@ import { createRouter } from "@tanstack/react-router";
 import { getGlobalStartContext } from "@tanstack/react-start";
 
 import { routeTree } from "../../.tanstack/routeTree.gen";
+import type { Identity } from "../modules/identity/index.server";
 
 export function getRouter() {
   const context = getGlobalStartContext();
@@ -15,7 +16,8 @@ declare module "@tanstack/react-router" {
     server: {
       requestContext: {
         nonce: string;
-        authenticate: (request: Request) => Promise<Response>;
+        address: string;
+        identity: Identity;
       };
     };
   }

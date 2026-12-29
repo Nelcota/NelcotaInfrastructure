@@ -1,4 +1,4 @@
-import { account } from "../../packages/contracts/account";
+import { account } from "../contracts";
 
 export type Access =
   | { mode: "login"; email?: string; changed?: boolean }

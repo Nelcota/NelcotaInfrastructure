@@ -2,8 +2,6 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 
 import favicon from "../logo-app-icon.svg";
 
-import styles from "../login.css?url";
-
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -19,7 +17,6 @@ export const Route = createRootRoute({
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap",
       },
-      { rel: "stylesheet", href: styles },
     ],
   }),
   component: Document,

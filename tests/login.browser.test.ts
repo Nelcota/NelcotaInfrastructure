@@ -1,8 +1,8 @@
 import { Database } from "bun:sqlite";
 import { expect, setDefaultTimeout, test } from "bun:test";
 
-import { openPage, PHONE, read, TEST_LIMIT_MS, waitForText } from "../../examples/browser";
-import { startServer } from "../api/server";
+import { openPage, PHONE, read, TEST_LIMIT_MS, waitForText } from "../examples/browser";
+import { startServer } from "../src/app/http";
 
 setDefaultTimeout(TEST_LIMIT_MS);
 
@@ -42,7 +42,7 @@ function handsMeet(view: Bun.WebView) {
 
 test("registers with Enter, restores the session and joins the hands on sign-in", async () => {
   using database = new Database(":memory:");
-  const server = await startServer(database, crypto.randomUUID(), 0);
+  const server = await startServer(database, 0, { identity: { secret: crypto.randomUUID() } });
   try {
     using page = await openPage(server.url.href);
     const { view } = page;
@@ -90,11 +90,14 @@ test("registers with Enter, restores the session and joins the hands on sign-in"
 test("requests a link on a phone and resets the password from the email", async () => {
   using database = new Database(":memory:");
   let link = "";
-  const server = await startServer(database, crypto.randomUUID(), 0, {
-    sendReset(_email, url) {
-      link = url;
+  const server = await startServer(database, 0, {
+    identity: {
+      secret: crypto.randomUUID(),
+      sendReset(_email, url) {
+        link = url;
 
-      return Promise.resolve();
+        return Promise.resolve();
+      },
     },
   });
   try {
@@ -145,7 +148,7 @@ test("requests a link on a phone and resets the password from the email", async 
 
 test("keeps the form still while both arms drift and respects reduced motion", async () => {
   using database = new Database(":memory:");
-  const server = await startServer(database, crypto.randomUUID(), 0);
+  const server = await startServer(database, 0, { identity: { secret: crypto.randomUUID() } });
   try {
     using page = await openPage(server.url.href);
     const { view } = page;
@@ -170,7 +173,7 @@ test("keeps the form still while both arms drift and respects reduced motion", a
 
 test("extends both arms to the edges of an ultrawide screen", async () => {
   using database = new Database(":memory:");
-  const server = await startServer(database, crypto.randomUUID(), 0);
+  const server = await startServer(database, 0, { identity: { secret: crypto.randomUUID() } });
   try {
     using page = await openPage(server.url.href, { width: 2752, height: 1020 });
     const { view } = page;
@@ -196,7 +199,7 @@ test("extends both arms to the edges of an ultrawide screen", async () => {
 
 test("shows field errors, moves focus and fits a narrow phone", async () => {
   using database = new Database(":memory:");
-  const server = await startServer(database, crypto.randomUUID(), 0);
+  const server = await startServer(database, 0, { identity: { secret: crypto.randomUUID() } });
   try {
     using page = await openPage(server.url.href, PHONE);
     const { view } = page;

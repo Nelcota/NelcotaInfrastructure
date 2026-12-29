@@ -1,5 +1,5 @@
 import { readdir } from "node:fs/promises";
-import { basename, dirname } from "node:path/posix";
+import { basename, dirname, join } from "node:path/posix";
 
 /* Checks the folder rules of .claude/rules/architecture.md.
    A path that ends with "/" is a folder; any other is a file. */
@@ -24,7 +24,7 @@ const IGNORED_FOLDERS = new Set([
 const FOLDERS_WITHOUT_LIMIT = new Set(["migrations"]);
 
 // Each folder directly inside these ones is a feature.
-const FEATURE_PARENTS = new Set(["features", "examples"]);
+const FEATURE_PARENTS = new Set(["features", "modules", "examples"]);
 
 // Tests here do not belong to a single file.
 const SHARED_TEST_FOLDERS = new Set(["tests", "e2e", "lint"]);
@@ -122,6 +122,44 @@ export function findFolderProblems(paths: string[]): string[] {
     ...folders.flatMap((folder) => [findFolderNameProblem(folder), findSizeProblem(folder, files)]),
     ...files.map((file) => findFileProblem(file, files)),
   ].filter((problem) => problem !== null);
+}
+
+const PUBLIC_ENTRIES = new Set(["", "index", "index.server", "styles.css"]);
+
+function modulePath(file: string) {
+  const [, name, entry = ""] = file.match(/^src\/modules\/([^/]+)(?:\/(.+))?$/) ?? [];
+
+  return { name, entry };
+}
+
+export function moduleImportProblem(file: string, specifier: string): string | null {
+  if (!specifier.startsWith(".")) {
+    return null;
+  }
+
+  const path = join(dirname(file), specifier)
+    .replace(/[?#].*$/, "")
+    .replace(/\.tsx?$/, "");
+  const source = modulePath(file);
+  if (source.name !== undefined && path.startsWith("src/app/")) {
+    return `${file}: a module cannot depend on the application`;
+  }
+
+  const target = modulePath(path);
+  if (target.name === undefined) {
+    return null;
+  }
+
+  if (target.name !== source.name && !PUBLIC_ENTRIES.has(target.entry)) {
+    return `${file}: use a public entry point instead of ${path}`;
+  }
+
+  const client = /^(ui\/|index\.tsx?$|contracts\.ts$)/.test(source.entry);
+  if (client && /^(server\/|index\.server$)/.test(target.entry)) {
+    return `${file}: server code cannot be imported by the client`;
+  }
+
+  return null;
 }
 
 export async function listProject(root: string, folder = ""): Promise<string[]> {
