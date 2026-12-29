@@ -67,6 +67,32 @@ test("registers with Enter, restores the session, signs out and signs back in", 
   }
 });
 
+test("extends both arms to the edges of an ultrawide screen", async () => {
+  using database = new Database(":memory:");
+  const server = await startServer(database, crypto.randomUUID(), 0);
+  try {
+    using page = await openPage(server.url.href, { width: 2752, height: 1020 });
+    const { view } = page;
+    await waitForText(view, "Criar conta");
+
+    expect(await read(view, "innerWidth")).toBe("2752");
+    expect(await isLoginCentered(view)).toBe("true");
+    expect(
+      await read(
+        view,
+        `(() => {
+          const [left, right] = [...document.querySelectorAll("main img")]
+            .map(image => image.getBoundingClientRect());
+          return left.left <= 0 && right.right >= document.documentElement.clientWidth - 1;
+        })()`,
+      ),
+    ).toBe("true");
+    expect(page.errors).toEqual([]);
+  } finally {
+    await server.stop(true);
+  }
+});
+
 test("shows field errors, moves focus and fits a narrow phone", async () => {
   using database = new Database(":memory:");
   const server = await startServer(database, crypto.randomUUID(), 0);
