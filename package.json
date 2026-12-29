@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "bun --port=4173 ./examples/ferry-booking/isometric.html ./examples/agent-test/recording/agent-test.html ./examples/agent-test/conversation/conversation.html ./examples/agent-test/app/app.html",
     "fix": "bun fmt && bun lint --fix",
-    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun test"
+    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun test --path-ignore-patterns '**/*.browser.test.*'",
+    "verify:browser": "bun test --pass-with-no-tests .browser.test."
   },
   "dependencies": {
     "lucide": "1.96.0"

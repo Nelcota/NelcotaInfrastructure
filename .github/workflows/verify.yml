@@ -28,3 +28,6 @@ jobs:
       - run: bun ci
 
       - run: bun run verify
+
+      # Uses the Chrome that comes with the runner.
+      - run: bun run verify:browser

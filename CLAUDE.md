@@ -29,6 +29,7 @@ For JavaScript and TypeScript, use **Bun, not Node**: `bun`, `bunx`, `bun test`,
 The rules have two layers. These files guide the writing, and the linter in `bunfig.toml` blocks what a machine can detect.
 
 - Run `bun run fix` while working and `bun run verify` before saying you are done. In Claude Code, `hooks/verify-on-stop.ts` runs it again at the end of each turn.
+- When the change reaches a screen, also run `bun run verify:browser`, which opens it in a real browser.
 - In Rust, run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test`. In the `[lints]` table of `Cargo.toml`, deny `unsafe_code` and Clippy's `unwrap_used`, `expect_used` and `indexing_slicing`.
 - Never loosen the configuration, skip a check or change a rule's test just to pass. Fix the code.
 - If a rule is really wrong for one line, turn off only that rule, with the reason: `// eslint-disable-next-line <rule> -- <reason>`.
