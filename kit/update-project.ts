@@ -195,6 +195,11 @@ export async function updateProject(kit: string, project: string): Promise<Updat
   const conflicts = await applyChanges(project, received ?? EMPTY_TREE, latest, plan.files);
   const changed = await listWithGit(project, ["diff", "--cached", "--name-only", "-z"]);
 
+  // Recording the version alone would leave a change to commit, and the next update refuses that.
+  if (changed.length + conflicts.length + plan.untouched.length === 0) {
+    return { firstTime: received === null, changed, conflicts, untouched: [] };
+  }
+
   await Bun.write(`${project}/${VERSION_FILE}`, `${latest}\n`);
   await runGit(project, ["add", "--force", "--", VERSION_FILE]);
 
