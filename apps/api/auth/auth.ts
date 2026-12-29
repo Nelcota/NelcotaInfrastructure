@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 
 import * as z from "zod/mini";
 
-import { account, credentials } from "../../../packages/contracts/account";
+import { account, credentials, passwordReset } from "../../../packages/contracts/account";
 import { provider, type Settings } from "./provider";
 
 const endpoints = new Map([
@@ -10,10 +10,17 @@ const endpoints = new Map([
   ["/api/register", "/sign-up/email"],
   ["/api/session", "/get-session"],
   ["/api/logout", "/sign-out"],
+  ["/api/recover", "/request-password-reset"],
+  ["/api/reset", "/reset-password"],
 ]);
 
 const identity = z.object({ user: z.object({ email: account.shape.email }) });
 const noFields = z.strictObject({});
+const actions = new Map<string, z.ZodMiniType>([
+  ["/sign-out", noFields],
+  ["/request-password-reset", account],
+  ["/reset-password", passwordReset],
+]);
 
 function failure(status: number, code: string, message: string, field: string | null = null) {
   return Response.json({ code, message, field }, { status });
@@ -25,10 +32,11 @@ async function readAction(request: Request, path: string) {
   }
 
   const input: unknown = await request.json().catch(() => null);
-  if (path === "/sign-out") {
-    return noFields.safeParse(input).success
-      ? {}
-      : failure(400, "BODY", "Expected an empty object.");
+  const schema = actions.get(path);
+  if (schema !== undefined) {
+    const parsed = schema.safeParse(input);
+
+    return parsed.success ? parsed.data : failure(400, "BODY", "Invalid request body.");
   }
 
   const parsed = credentials.safeParse(input);
@@ -51,7 +59,7 @@ async function readAction(request: Request, path: string) {
   return parsed.data;
 }
 
-async function filterResponse(response: Response, path: string) {
+function providerFailure(response: Response, path: string) {
   if (response.status === 429) {
     return failure(429, "LIMIT", "Too many attempts. Try again in a minute.");
   }
@@ -64,8 +72,16 @@ async function filterResponse(response: Response, path: string) {
     return failure(422, "REGISTRATION", "Cannot create this account.");
   }
 
+  if (path === "/reset-password" && response.status === 400) {
+    return failure(400, "RESET_LINK", "Invalid or expired reset link.");
+  }
+
+  return failure(503, "UNAVAILABLE", "Please try again later.");
+}
+
+async function filterResponse(response: Response, path: string) {
   if (!response.ok) {
-    return failure(503, "UNAVAILABLE", "Please try again later.");
+    return providerFailure(response, path);
   }
 
   const headers = new Headers();
@@ -73,7 +89,7 @@ async function filterResponse(response: Response, path: string) {
     headers.append("set-cookie", cookie);
   }
 
-  if (path === "/sign-out") {
+  if (actions.has(path)) {
     return new Response(null, { status: 204, headers });
   }
 

@@ -2,6 +2,7 @@ import type { Database } from "bun:sqlite";
 import { basename } from "node:path";
 
 import { createAuthHandler } from "./auth/auth";
+import type { Settings } from "./auth/provider";
 
 const MAX_BODY_BYTES = 4096;
 const policy = [
@@ -41,7 +42,7 @@ export async function startServer(
   database: Database,
   secret: string,
   port: number,
-  publicOrigin?: string,
+  options: Partial<Pick<Settings, "origin" | "sendReset">> = {},
 ) {
   const routes = await buildPage();
   const server = Bun.serve({
@@ -66,8 +67,8 @@ export async function startServer(
     },
   });
 
-  const origin = publicOrigin ?? server.url.origin;
-  const ready = createAuthHandler(database, { origin, secret });
+  const origin = options.origin ?? server.url.origin;
+  const ready = createAuthHandler(database, { ...options, origin, secret });
   try {
     await ready;
 

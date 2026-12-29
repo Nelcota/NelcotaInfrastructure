@@ -38,7 +38,11 @@ The examples are at `/agent-test/app/app`, `/agent-test/conversation/conversatio
 
 Run `bun run login` and open [the login page](http://localhost:4174). Choose **Criar conta** and enter an email and a password of 15 to 128 characters. Registration starts a session immediately. There is no second factor or email verification. Treat the email as a login identifier only. Anyone can register an unused address, so it cannot prove ownership or justify access to other records.
 
-Better Auth creates the SQLite schema on first use in `.nelcota.sqlite`. Each account stores an Argon2id password hash. **Manter conectado** allows a persistent session cookie. Without a configured secret, restarting the development server invalidates sessions but preserves accounts. Sign out with **Sair da conta**.
+Better Auth creates the SQLite schema on first use in `.nelcota.sqlite`. Each account stores an Argon2id password hash. The login page uses a session cookie. Without a configured secret, restarting the development server invalidates sessions but preserves accounts. Sign out with **Sair da conta**.
+
+Choose **Esqueci minha senha** and enter the account email. The page shows the same response for registered and unknown addresses. Registered users receive a single-use link valid for 15 minutes. Saving a new password ends existing sessions. Sign in again with the new password.
+
+Set `RESEND_API_KEY` in a private `.env.local` file or the server environment. Use a sending-only Resend key scoped to the verified domain `nelcota.com`. Mail comes from `Nelcota <acesso@nelcota.com>`. The key is required in production. Local login still works without it, but requesting a reset returns a service error. Development links open on the machine running the local app. Production links use `BETTER_AUTH_URL`. The server allows three link requests and five reset attempts per minute per client address.
 
 For a persistent installation, use a private environment file based on `.env.example`. Set `NODE_ENV=production`, `BETTER_AUTH_URL` to the public HTTPS origin without a trailing slash, and `BETTER_AUTH_SECRET` to a stable random secret of 32 to 256 characters. Serve the loopback listener through a local HTTPS reverse proxy. The listener uses the socket address for rate limits, so clients behind the same proxy share five attempts per minute per login or registration route. The server ignores forwarded IP headers. Keep the database on persistent storage and restrict access to it.
 

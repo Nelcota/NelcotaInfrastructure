@@ -3,14 +3,38 @@ import type { Database } from "bun:sqlite";
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 
-import { MAX_PASSWORD, MIN_PASSWORD } from "../../../packages/contracts/account";
+import {
+  MAX_PASSWORD,
+  MIN_PASSWORD,
+  RESET_MINUTES,
+  resetToken,
+} from "../../../packages/contracts/account";
 
 export interface Settings {
   origin: string;
   secret: string;
+  sendReset?: (email: string, link: string) => Promise<void>;
 }
 
 const attempts = { window: 60, max: 5 };
+
+function resetOptions({ origin, sendReset }: Settings) {
+  if (sendReset === undefined) {
+    return {};
+  }
+
+  return {
+    sendResetPassword({ user, token }: { user: { email: string }; token: string }) {
+      const link = new URL("/#reset=" + resetToken.parse(token), origin);
+      // Keep mail delivery time out of the response for both known and unknown addresses.
+      sendReset(user.email, link.href).catch(() => {
+        console.error(JSON.stringify({ operation: "password-reset-email", status: "failed" }));
+      });
+
+      return Promise.resolve();
+    },
+  };
+}
 
 export async function provider(database: Database, settings: Settings) {
   database.run("PRAGMA foreign_keys = ON");
@@ -32,9 +56,18 @@ export async function provider(database: Database, settings: Settings) {
       storage: "database",
       window: 60,
       max: 100,
-      customRules: { "/sign-in/email": attempts, "/sign-up/email": attempts },
+      customRules: {
+        "/sign-in/email": attempts,
+        "/sign-up/email": attempts,
+        "/request-password-reset": { window: 60, max: 3 },
+        "/reset-password": attempts,
+      },
     },
+    verification: { storeIdentifier: "hashed" },
     emailAndPassword: {
+      ...resetOptions(settings),
+      resetPasswordTokenExpiresIn: RESET_MINUTES * 60,
+      revokeSessionsOnPasswordReset: true,
       enabled: true,
       requireEmailVerification: false,
       autoSignIn: true,

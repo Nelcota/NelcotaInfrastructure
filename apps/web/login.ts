@@ -18,13 +18,18 @@ import {
   MAX_PASSWORD,
   MIN_PASSWORD,
   password,
+  RESET_MINUTES,
+  resetToken,
 } from "../../packages/contracts/account";
 
 const form = getElement("access", HTMLFormElement);
 const hands = Array.from(getElement("hands", HTMLDivElement).children);
 const address = getElement("email", HTMLInputElement);
 const passphrase = getElement("password", HTMLInputElement);
-const remember = getElement("remember", HTMLInputElement);
+const forgot = getElement("forgot", HTMLButtonElement);
+const emailGroup = getElement("email-group", HTMLDivElement);
+const passwordGroup = getElement("password-group", HTMLDivElement);
+const passwordLabel = getElement("password-label", HTMLLabelElement);
 const submit = getElement("submit", HTMLButtonElement);
 const reveal = getElement("reveal", HTMLButtonElement);
 const change = getElement("switch", HTMLButtonElement);
@@ -39,8 +44,45 @@ const action = getElement("action", HTMLSpanElement);
 const lengthHint = `Use de ${MIN_PASSWORD} a ${MAX_PASSWORD} caracteres.`;
 const timeoutMs = 10000;
 
-type Operation = "session" | "login" | "register" | "logout";
-let mode: "login" | "register" = "login";
+const forms = {
+  login: {
+    title: "Entrar na conta",
+    description: "Use seu e-mail e senha para continuar.",
+    action: "Entrar",
+    progress: "Entrando…",
+    question: "Ainda não tem uma conta?",
+    change: "Criar conta",
+  },
+  register: {
+    title: "Crie sua conta",
+    description: "Cadastre seu e-mail e escolha uma senha.",
+    action: "Criar conta",
+    progress: "Criando conta…",
+    question: "Já tem uma conta?",
+    change: "Entrar",
+  },
+  recover: {
+    title: "Recuperar senha",
+    description: "Informe seu e-mail para receber o link.",
+    action: "Enviar link",
+    progress: "Enviando…",
+    question: "",
+    change: "Voltar ao login",
+  },
+  reset: {
+    title: "Redefinir senha",
+    description: "Escolha uma nova senha para sua conta.",
+    action: "Salvar nova senha",
+    progress: "Salvando…",
+    question: "",
+    change: "Voltar ao login",
+  },
+};
+
+type Mode = keyof typeof forms;
+type Operation = "session" | Mode | "logout";
+let mode: Mode = "login";
+let token = "";
 let pending = false;
 
 function icon(node: IconNode) {
@@ -59,8 +101,8 @@ function fieldError(input: HTMLInputElement, message: string) {
 }
 
 function validate() {
-  const validEmail = email.safeParse(address.value).success;
-  const validPassword = password.safeParse(passphrase.value).success;
+  const validEmail = address.disabled || email.safeParse(address.value).success;
+  const validPassword = passphrase.disabled || password.safeParse(passphrase.value).success;
   const emailIssue =
     address.value.trim() === "" ? "Informe seu e-mail." : "Digite um e-mail válido.";
   const passwordIssue = passphrase.value.trim() === "" ? "Informe sua senha." : lengthHint;
@@ -87,28 +129,27 @@ function heading(label: string, description: string) {
   document.title = label + " · Nelcota";
 }
 
-function showForm(next: typeof mode) {
+function showForm(next: Mode) {
   mode = next;
-  const registering = mode === "register";
-  heading(
-    registering ? "Crie sua conta" : "Entrar na conta",
-    registering
-      ? "Cadastre seu e-mail e escolha uma senha."
-      : "Use seu e-mail e senha para continuar.",
-  );
-  change.textContent = registering ? "Entrar" : "Criar conta";
-  getElement("question", HTMLSpanElement).textContent = registering
-    ? "Já tem uma conta?"
-    : "Ainda não tem uma conta?";
-  passphrase.autocomplete = registering ? "new-password" : "current-password";
-  passphrase.placeholder = registering ? "Crie uma senha" : "Digite sua senha";
+  const copy = forms[mode];
+  heading(copy.title, copy.description);
+  change.textContent = copy.change;
+  getElement("question", HTMLSpanElement).textContent = copy.question;
+  emailGroup.hidden = mode === "reset";
+  address.disabled = mode === "reset";
+  passwordGroup.hidden = mode === "recover";
+  passphrase.disabled = mode === "recover";
+  forgot.hidden = mode !== "login";
+  passwordLabel.textContent = mode === "reset" ? "Nova senha" : "Senha";
+  passphrase.autocomplete = mode === "login" ? "current-password" : "new-password";
+  passphrase.placeholder = mode === "login" ? "Digite sua senha" : "Crie uma senha";
   passphrase.value = "";
   showPassword(false);
   fieldError(address, "");
   fieldError(passphrase, "");
   error.textContent = "";
-  hint.hidden = !registering;
-  action.textContent = registering ? "Criar conta" : "Entrar";
+  hint.hidden = mode !== "register" && mode !== "reset";
+  action.textContent = copy.action;
   form.hidden = false;
   alternative.hidden = false;
   logout.hidden = true;
@@ -168,15 +209,13 @@ async function enterAccount(identifier: string) {
 
 function setPending(busy: boolean) {
   pending = busy;
-  for (const control of [submit, change, retry, logout, remember, reveal]) {
+  for (const control of [submit, change, retry, logout, forgot, reveal]) {
     control.disabled = busy;
   }
 
   address.readOnly = busy;
   passphrase.readOnly = busy;
-  const label = mode === "login" ? "Entrar" : "Criar conta";
-  const progress = mode === "login" ? "Entrando…" : "Criando conta…";
-  action.textContent = busy ? progress : label;
+  action.textContent = busy ? forms[mode].progress : forms[mode].action;
   logout.replaceChildren(
     busy && logout.hidden === false ? "Saindo…" : "Sair da conta",
     icon(LogOut),
@@ -188,7 +227,49 @@ function report(message: string) {
   error.focus();
 }
 
+function invalidLink() {
+  token = "";
+  showForm("recover");
+  report("Link inválido ou expirado. Solicite um novo link.");
+}
+
+function recoveryResult(operation: "recover" | "reset", status: number) {
+  if (status === 400 && operation === "reset") {
+    invalidLink();
+
+    return;
+  }
+
+  if (status !== 204) {
+    reportFailure(status, operation);
+
+    return;
+  }
+
+  if (operation === "recover") {
+    form.hidden = true;
+    heading(
+      "Confira seu e-mail",
+      `Se houver uma conta com esse e-mail, você receberá um link válido por ${RESET_MINUTES} minutos. Confira também a caixa de spam.`,
+    );
+    title.focus();
+
+    return;
+  }
+
+  token = "";
+  showForm("login");
+  heading("Senha alterada", "Entre com sua nova senha.");
+  title.focus();
+}
+
 async function respond(operation: Operation, response: Response) {
+  if (operation === "recover" || operation === "reset") {
+    recoveryResult(operation, response.status);
+
+    return;
+  }
+
   if (operation === "session" && response.status === 401) {
     showForm("login");
 
@@ -240,6 +321,22 @@ function reportFailure(status: number, operation: Operation) {
   report("Serviço indisponível. Tente novamente em instantes.");
 }
 
+function requestBody(operation: Exclude<Operation, "session">) {
+  if (operation === "logout") {
+    return {};
+  }
+
+  if (operation === "recover") {
+    return { email: address.value };
+  }
+
+  if (operation === "reset") {
+    return { token, newPassword: passphrase.value };
+  }
+
+  return { email: address.value, password: passphrase.value };
+}
+
 async function send(operation: Operation) {
   if (pending) {
     return;
@@ -250,14 +347,9 @@ async function send(operation: Operation) {
   try {
     const options: RequestInit = { signal: AbortSignal.timeout(timeoutMs) };
     if (operation !== "session") {
-      const fields = {
-        email: address.value,
-        password: passphrase.value,
-        rememberMe: remember.checked,
-      };
       options.method = "POST";
       options.headers = { "content-type": "application/json" };
-      options.body = JSON.stringify(operation === "logout" ? {} : fields);
+      options.body = JSON.stringify(requestBody(operation));
     }
 
     const response = await fetch("/api/" + operation, options);
@@ -290,7 +382,12 @@ for (const field of [address, passphrase]) {
 }
 
 reveal.addEventListener("click", () => showPassword(passphrase.type === "password"));
+forgot.addEventListener("click", () => {
+  showForm("recover");
+  address.focus();
+});
 change.addEventListener("click", () => {
+  token = "";
   showForm(mode === "login" ? "register" : "login");
   title.focus();
 });
@@ -307,4 +404,24 @@ retry.addEventListener("click", () => {
   send("session").catch(() => report("Tente novamente."));
 });
 
-send("session").catch(() => report("Recarregue a página."));
+function start() {
+  const prefix = "#reset=";
+  if (!location.hash.startsWith(prefix)) {
+    send("session").catch(() => report("Recarregue a página."));
+
+    return;
+  }
+
+  const parsed = resetToken.safeParse(location.hash.slice(prefix.length));
+  history.replaceState(null, "", location.pathname);
+  if (!parsed.success) {
+    invalidLink();
+
+    return;
+  }
+
+  token = parsed.data;
+  showForm("reset");
+}
+
+start();

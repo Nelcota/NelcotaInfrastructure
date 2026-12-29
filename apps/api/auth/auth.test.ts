@@ -7,12 +7,20 @@ const origin = "http://localhost:3000";
 const sample = {
   email: "reader@example.test",
   password: " a long test passphrase ",
-  rememberMe: true,
 };
 
 async function fixture() {
   const database = new Database(":memory:");
-  const handle = await createAuthHandler(database, { origin, secret: crypto.randomUUID() });
+  const messages: { email: string; link: string }[] = [];
+  const handle = await createAuthHandler(database, {
+    origin,
+    secret: crypto.randomUUID(),
+    sendReset(email, link) {
+      messages.push({ email, link });
+
+      return Promise.resolve();
+    },
+  });
 
   function request(path: string, body?: unknown, cookie = "", source = origin) {
     const headers = {
@@ -27,7 +35,7 @@ async function fixture() {
     return handle(new Request(origin + "/api/" + path, options), "192.0.2.1");
   }
 
-  return { database, request, [Symbol.dispose]: () => database.close() };
+  return { database, request, messages, [Symbol.dispose]: () => database.close() };
 }
 
 function sessionCookie(response: Response) {
@@ -52,7 +60,7 @@ test("registers without verification, persists only a password hash and revokes 
   expect(cookies).toMatch(/HttpOnly/i);
   expect(cookies).toMatch(/Secure;/i);
   expect(cookies).toMatch(/SameSite=Strict/i);
-  expect(cookies).toMatch(/Max-Age=[1-9]/i);
+  expect(cookies).not.toMatch(/Max-Age=[1-9]/i);
   const stored = app.database
     .query<{ password: string }, []>("SELECT password FROM account LIMIT 1")
     .get();
@@ -66,7 +74,6 @@ test("registers without verification, persists only a password hash and revokes 
   const login = await app.request("login", {
     ...sample,
     email: " READER@example.test ",
-    rememberMe: false,
   });
   expect(login.status).toBe(200);
   expect(
@@ -94,7 +101,7 @@ test("denies an expired session even with the original cookie", async () => {
   expect((await app.request("session", undefined, cookie)).status).toBe(401);
 });
 
-test("restores a remembered session after restarting with the same database and secret", async () => {
+test("restores a session after restarting with the same database and secret", async () => {
   using database = new Database(":memory:");
   const settings = { origin, secret: crypto.randomUUID() };
   const register = await createAuthHandler(database, settings);
@@ -153,6 +160,95 @@ test("limits sign-in attempts independently of client-supplied headers", async (
   expect(results.map((result) => result.status).sort((a, b) => a - b)).toEqual([
     401, 401, 401, 401, 401, 429,
   ]);
+});
+
+const newPassword = "another sample passphrase";
+
+test("sends a single-use reset link, changes the password and revokes old sessions", async () => {
+  using app = await fixture();
+  const session = sessionCookie(await app.request("register", sample));
+  const login = sessionCookie(await app.request("login", sample));
+  const known = await app.request("recover", { email: sample.email });
+  const unknown = await app.request("recover", { email: "other@example.test" });
+  expect(known.status).toBe(204);
+  expect(unknown.status).toBe(known.status);
+  expect(await known.text()).toBe(await unknown.text());
+  expect(app.messages).toHaveLength(1);
+  const message = app.messages.at(0);
+  expect(message?.email).toBe(sample.email);
+  const link = new URL(String(message?.link));
+  expect(link.origin).toBe(origin);
+  expect(link.search).toBe("");
+  expect(link.hash).toMatch(/^#reset=[a-zA-Z0-9]{24}$/);
+  const token = link.hash.slice("#reset=".length);
+  const stored = app.database.query("SELECT identifier FROM verification").get();
+  expect(JSON.stringify(stored)).not.toContain(token);
+  expect((await app.request("reset", { token, newPassword: "short" })).status).toBe(400);
+  expect((await app.request("reset", { token, newPassword })).status).toBe(204);
+  expect((await app.request("reset", { token, newPassword: sample.password })).status).toBe(400);
+  expect((await app.request("session", undefined, session)).status).toBe(401);
+  expect((await app.request("session", undefined, login)).status).toBe(401);
+  expect((await app.request("login", sample)).status).toBe(401);
+  expect((await app.request("login", { email: sample.email, password: newPassword })).status).toBe(
+    200,
+  );
+});
+
+test("rejects expired links, cross-origin requests and custom redirects", async () => {
+  using app = await fixture();
+  await app.request("register", sample);
+  const address = { email: sample.email };
+  const other = "https://other.example";
+  expect((await app.request("recover", address, "", other)).status).toBe(403);
+  expect((await app.request("recover", { ...address, redirectTo: other })).status).toBe(400);
+  expect(app.messages).toHaveLength(0);
+  await app.request("recover", address);
+  const token = app.messages.at(0)?.link.split("#reset=").at(1);
+  expect(token).toHaveLength(24);
+  expect((await app.request("reset", { token, newPassword }, "", other)).status).toBe(403);
+  app.database.run("UPDATE verification SET expiresAt = ?", ["2000-01-01T00:00:00.000Z"]);
+  const expired = await app.request("reset", { token, newPassword });
+  expect(expired.status).toBe(400);
+  expect((await app.request("login", sample)).status).toBe(200);
+});
+
+test("limits reset requests even for unknown addresses", async () => {
+  using app = await fixture();
+  const calls = Array.from({ length: 4 }, () => app.request("recover", { email: sample.email }));
+  const responses = await Promise.all(calls);
+  expect(responses.map((response) => response.status).sort((a, b) => a - b)).toEqual([
+    204, 204, 204, 429,
+  ]);
+  expect(app.messages).toHaveLength(0);
+});
+
+test("keeps authentication available without a configured delivery service", async () => {
+  using database = new Database(":memory:");
+  const handle = await createAuthHandler(database, { origin, secret: crypto.randomUUID() });
+  const post = (path: string, body: unknown) =>
+    handle(
+      new Request(origin + "/api/" + path, {
+        method: "POST",
+        headers: { origin, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      "192.0.2.1",
+    );
+  expect((await post("register", sample)).status).toBe(200);
+  expect((await post("recover", { email: sample.email })).status).toBe(503);
+  expect((await post("login", sample)).status).toBe(200);
+});
+
+test("rejects malformed reset requests and credentials supplied in URLs", async () => {
+  using app = await fixture();
+  const token = "a".repeat(24);
+  expect((await app.request("recover", { email: "" })).status).toBe(400);
+  expect((await app.request("reset", { token: "", newPassword })).status).toBe(400);
+  expect((await app.request("reset", { token, newPassword, email: sample.email })).status).toBe(
+    400,
+  );
+  expect((await app.request("reset?token=" + token, { newPassword })).status).toBe(400);
+  expect(app.messages).toHaveLength(0);
 });
 
 test.each([

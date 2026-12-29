@@ -15,7 +15,6 @@
 
 .brand,
 .security,
-.remember,
 .field {
   display: flex;
   align-items: center;
@@ -69,7 +68,7 @@ section {
 .illustration {
   position: absolute;
   inset: 56% 0 auto;
-  top: anchor(--password-field center, 56%);
+  top: anchor(--access-field center, 56%);
   display: flex;
   justify-content: space-between;
   pointer-events: none;
@@ -137,7 +136,7 @@ label {
   font-weight: 500;
 }
 
-label[for="password"] {
+#email-group:not([hidden]) + #password-group {
   margin-top: 20px;
 }
 
@@ -156,8 +155,9 @@ label[for="password"] {
   outline: 1px solid var(--accent);
 }
 
-.field:has(#password) {
-  anchor-name: --password-field;
+.field:has(#password),
+form:has(#password-group[hidden]) .field:has(#email) {
+  anchor-name: --access-field;
 }
 
 .field:has([aria-invalid="true"]) {
@@ -195,26 +195,14 @@ button:not(.main-button, .quiet-button) {
   border-radius: var(--radius-tag);
 }
 
-.remember {
-  margin: 8px 0 16px;
-  min-height: 44px;
-  width: fit-content;
-  font-weight: 400;
-  gap: 10px;
-  cursor: pointer;
+#forgot {
+  display: block;
+  margin: 4px 0 12px auto;
+  font-size: var(--small-size);
 }
 
-.remember input {
-  accent-color: var(--accent);
-  cursor: pointer;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-}
-
-.remember input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+#forgot[hidden] + #submit {
+  margin-top: 24px;
 }
 
 #alternative {
@@ -224,16 +212,21 @@ button:not(.main-button, .quiet-button) {
   font-size: var(--small-size);
 }
 
+#forgot,
 #switch {
   color: var(--accent);
-  margin-left: 4px;
   font-weight: 500;
+}
+
+#switch {
+  margin-left: 4px;
 }
 
 .main-button:enabled:hover {
   filter: brightness(1.06);
 }
 
+#forgot:hover,
 #switch:hover {
   text-decoration: underline;
 }
@@ -303,13 +296,13 @@ button:disabled {
     height: 48px;
   }
 
-  label[for="password"],
+  #email-group:not([hidden]) + #password-group,
   #alternative {
     margin-top: 12px;
   }
 
-  .remember {
-    margin-block: 4px 12px;
+  #forgot {
+    margin-block: 0 8px;
   }
 
   .main-button {
@@ -337,7 +330,8 @@ button:disabled {
 }
 
 @media (max-height: 740px) and (max-width: 720px) {
-  section:has(form:not([hidden])) #subtitle {
+  section:has(form:not([hidden]) #email-group:not([hidden]) + #password-group:not([hidden]))
+    #subtitle {
     display: none;
   }
 

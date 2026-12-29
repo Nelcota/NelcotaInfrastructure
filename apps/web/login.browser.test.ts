@@ -89,6 +89,62 @@ test("registers with Enter, restores the session and joins the hands on sign-in"
   }
 });
 
+test("requests a link on a phone and resets the password from the email", async () => {
+  using database = new Database(":memory:");
+  let link = "";
+  const server = await startServer(database, crypto.randomUUID(), 0, {
+    sendReset(_email, url) {
+      link = url;
+
+      return Promise.resolve();
+    },
+  });
+  try {
+    const email = "reader@example.test";
+    const created = await fetch(new URL("/api/register", server.url), {
+      method: "POST",
+      headers: { origin: server.url.origin, "content-type": "application/json" },
+      body: JSON.stringify({ email, password: "a sample passphrase" }),
+      signal: AbortSignal.timeout(4000),
+    });
+    expect(created.status).toBe(200);
+    using page = await openPage(server.url.href, PHONE);
+    const { view } = page;
+    await waitForText(view, "Esqueci minha senha");
+    expect(await read(view, 'document.querySelectorAll("input[type=checkbox]").length')).toBe("0");
+    await view.click("#forgot");
+    await waitForText(view, "Recuperar senha");
+    await view.click("#submit");
+    await waitForText(view, "Informe seu e-mail.");
+    await view.type(email);
+    await view.press("Enter");
+    await waitForText(view, "Confira seu e-mail");
+    expect(link.startsWith(server.url.href + "#reset=")).toBe(true);
+    await view.click("#switch");
+    await waitForText(view, "Entrar na conta");
+
+    using resetPage = await openPage(link, PHONE);
+    const reset = resetPage.view;
+    await waitForText(reset, "Salvar nova senha");
+    expect(await read(reset, "location.hash")).toBe("");
+    await reset.click("#password");
+    await reset.type("a new sample passphrase");
+    await reset.press("Enter");
+    await waitForText(reset, "Senha alterada");
+    await reset.navigate("about:blank");
+    await reset.navigate(link);
+    await waitForText(reset, "Salvar nova senha");
+    await reset.click("#password");
+    await reset.type("a different passphrase");
+    await reset.click("#submit");
+    await waitForText(reset, "Link inválido ou expirado");
+    expect(page.errors).toEqual([]);
+    expect(resetPage.errors).toEqual([]);
+  } finally {
+    await server.stop(true);
+  }
+});
+
 test("extends both arms to the edges of an ultrawide screen", async () => {
   using database = new Database(":memory:");
   const server = await startServer(database, crypto.randomUUID(), 0);

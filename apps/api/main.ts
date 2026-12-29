@@ -2,6 +2,7 @@ import { Database } from "bun:sqlite";
 
 import * as z from "zod";
 
+import { resend } from "./auth/resend";
 import { startServer } from "./server";
 
 const port = 4174;
@@ -35,8 +36,11 @@ function configuration() {
 }
 
 const { origin, secret } = configuration();
+const key = Bun.env.RESEND_API_KEY;
+const mail =
+  key === undefined && Bun.env.NODE_ENV !== "production" ? {} : { sendReset: resend(key) };
 const database = new Database(".nelcota.sqlite", { create: true });
-const server = await startServer(database, secret, port, origin);
+const server = await startServer(database, secret, port, { origin, ...mail });
 process.stdout.write(`Listening at ${origin}\n`);
 
 function stop() {

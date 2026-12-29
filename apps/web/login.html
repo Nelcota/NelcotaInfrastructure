@@ -31,41 +31,43 @@
         <h1 id="title" tabindex="-1">Entrar na conta</h1>
         <p id="subtitle" role="status">Verificando sessão…</p>
         <form id="access" method="post" novalidate hidden>
-          <label for="email">E-mail</label>
-          <div class="field">
-            <span id="mail"></span>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="voce@exemplo.com"
-              autocomplete="username"
-              autocapitalize="none"
-              spellcheck="false"
-              aria-describedby="email-error"
-              required
-            />
+          <div id="email-group">
+            <label for="email">E-mail</label>
+            <div class="field">
+              <span id="mail"></span>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="voce@exemplo.com"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="email-error"
+                required
+              />
+            </div>
+            <p id="email-error" role="alert"></p>
           </div>
-          <p id="email-error" role="alert"></p>
-          <label for="password">Senha</label>
-          <div class="field">
-            <span id="key"></span>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Digite sua senha"
-              autocomplete="current-password"
-              aria-describedby="hint password-error"
-              required
-            />
-            <button type="button" id="reveal" aria-label="Mostrar senha"></button>
+          <div id="password-group">
+            <label id="password-label" for="password">Senha</label>
+            <div class="field">
+              <span id="key"></span>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+                aria-describedby="hint password-error"
+                required
+              />
+              <button type="button" id="reveal" aria-label="Mostrar senha"></button>
+            </div>
+            <p id="hint" hidden></p>
+            <p id="password-error" role="alert"></p>
           </div>
-          <p id="hint" hidden></p>
-          <p id="password-error" role="alert"></p>
-          <label class="remember"
-            ><input type="checkbox" id="remember" name="rememberMe" />Manter conectado</label
-          >
+          <button type="button" id="forgot">Esqueci minha senha</button>
           <button class="main-button" id="submit" type="submit">
             <span id="action">Entrar</span><span id="arrow"></span>
           </button>

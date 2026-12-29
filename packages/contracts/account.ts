@@ -13,5 +13,12 @@ export const password = z
   .string()
   .check(z.minLength(MIN_PASSWORD), z.maxLength(MAX_PASSWORD), z.regex(/\S/));
 
-export const credentials = z.strictObject({ email, password, rememberMe: z.boolean() });
+export const credentials = z.strictObject({
+  email,
+  password,
+  rememberMe: z._default(z.boolean(), false),
+});
 export const account = z.strictObject({ email });
+export const resetToken = z.string().check(z.length(24), z.regex(/^[A-Za-z0-9]+$/));
+export const passwordReset = z.strictObject({ token: resetToken, newPassword: password });
+export const RESET_MINUTES = 15;
